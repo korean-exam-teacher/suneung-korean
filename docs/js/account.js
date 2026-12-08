@@ -117,8 +117,18 @@
     ranges.forEach(function (r) { var lab = "[" + r.l + "]"; t = t.split("\n" + lab + "\n").join("\n").split(" " + lab + "\n").join("\n").split(lab).join(""); });
     return t;
   }
+  /* v177: 대화 지문(협상·토론·면담·희곡 등) — 화자 표시(시청 담당자:, Y동 대표:, 학생 1: …) 앞에서 줄을 바꾼다(원본 문제지처럼). 화자 표시가 3번 이상 나올 때만. 과제 화면·인쇄가 함께 쓴다 */
+  var SPK_W = "[가-힣A-Za-z0-9]{1,6}";
+  function speakers(t) {
+    t = String(t == null ? "" : t);
+    var M = "[\\uFDD0-\\uFDD7]*", lab = M + SPK_W + M + "(?: " + M + SPK_W + M + "){0,2}" + " ?[:：]" + M + "(?=\\s)";
+    var cnt = (t.replace(/[\uFDD0-\uFDD7]/g, "").match(new RegExp("(?:^|\\s)" + SPK_W + "(?: " + SPK_W + "){0,2} ?[:：](?=\\s)", "g")) || []).length;
+    if (cnt < 3) return t;
+    return t.replace(new RegExp("([.?!”’\"')…~」』][\\uFDD0-\\uFDD7]*)((?:\\s+\\[[A-E]\\])?)[ \\t]+(" + lab + ")", "g"), "$1$2\n$3");
+  }
   /* 지문·제시 자료의 HTML: 밑줄·글자 상자 + 꺾쇠 묶음. key = 지문 키, 제시 자료는 "보기:" + 문항 키 */
   function pasH(t, key, own) {
+    t = speakers(t);
     var M = window.ASG_SN_MARK, brs = M && M.b && key ? M.b[key] : null;
     if (!brs && own && own.length) brs = own.map(function (b) { return String(b).split("|"); });   /* v175: 문항에 실려 온 꺾쇠(학력평가) */
     if (!brs || !t) return mkh(t);
@@ -635,7 +645,7 @@
     fav: FBCFG ? favApi("sn") : null,
     favOf: FBCFG ? function (ns) { ns = String(ns || "").replace(/[^a-z0-9]/g, ""); return ns ? favApi(ns) : null; } : null,
     gmExam: gmExam,
-    em: mkh, pasH: pasH, brkPrep: brkPrep, brkCss: BRKCSS, snm: snm, snApply: snApply, snPas: snPas   /* v125: 수능 글의 밑줄·글자 상자 */
+    em: mkh, pasH: pasH, brkPrep: brkPrep, speakers: speakers, brkCss: BRKCSS, snm: snm, snApply: snApply, snPas: snPas   /* v125: 수능 글의 밑줄·글자 상자 */
   };
   /* v121: 그림을 받지 못했을 때 — 어느 화면이든 두 번 더 받아 보고(1초·3초 뒤), 과제의 공무원 문항 그림은 그래도 안 되면 회차 통째 파일에서 꺼내 온다 */
   document.addEventListener("error", function (ev) {
@@ -986,7 +996,7 @@
   var printP = null;
   function printRun() {
     var a = CUR; if (!a) return;
-    printP = printP || (window.KMAPrint ? Promise.resolve() : loadJs("/suneung-korean/js/asgprint.js?v=175"));
+    printP = printP || (window.KMAPrint ? Promise.resolve() : loadJs("/suneung-korean/js/asgprint.js?v=177"));
     printP.then(function () { window.KMAPrint.open(a, {}); }).catch(function () { printP = null; var m = document.getElementById("kmaRM"); if (m) m.textContent = "인쇄 화면을 불러오지 못했어요."; });
   }
   function closeRun(quiet) { stopTick(); run.hidden = true; document.documentElement.style.overflow = ""; document.body.classList.remove("kma-running"); CUR = null; LIVEOPEN = ""; liveTell(); if (quiet !== true) openPanel(); }
