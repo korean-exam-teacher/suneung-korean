@@ -533,6 +533,7 @@ li.wrong .ch{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
 .passage.prose p{margin:0 0 .7em;text-indent:1em}
 .passage.prose p:last-child{margin-bottom:0}
 .passage.prose p.ph{text-indent:0;font-weight:600;margin-bottom:.3em}
+.passage.prose p.sp{text-indent:0;margin-bottom:.35em}
 
 /* ---------- 오답 노트 ---------- */
 .nb-summary{display:flex;flex-wrap:wrap;gap:0;border-top:2px solid var(--text);border-bottom:1px solid var(--line)}
@@ -2270,6 +2271,15 @@ function enterExamView(examId, focusKey){
 }
 
 const POEM_GENRES = ['현대시','고전시가'];
+/* v177: 대화 지문(협상·토론·면담·희곡 등) — 화자 표시(시청 담당자:, Y동 대표:, 학생 1: …) 앞에서 줄을 바꾼다(원본 문제지처럼). 화자 표시가 3번 이상 나올 때만 */
+const SPK_W = '[가-힣A-Za-z0-9]{1,6}', SPK_LINE = new RegExp('^' + SPK_W + '(?: ' + SPK_W + '){0,2} ?[:：]\\s');
+function speakers(t){
+  t = String(t == null ? '' : t);
+  const M = '[\\uFDD0-\\uFDD7]*', lab = M + SPK_W + M + '(?: ' + M + SPK_W + M + '){0,2}' + ' ?[:：]' + M + '(?=\\s)';
+  const cnt = (t.replace(/[\uFDD0-\uFDD7]/g, '').match(new RegExp('(?:^|\\s)' + SPK_W + '(?: ' + SPK_W + '){0,2} ?[:：](?=\\s)', 'g')) || []).length;
+  if(cnt < 3) return t;
+  return t.replace(new RegExp('([.?!”’"\')…~」』][\\uFDD0-\\uFDD7]*)((?:\\s+\\[[A-E]\\])?)[ \\t]+(' + lab + ')', 'g'), '$1$2\n$3');
+}
 function sentencesHtml(text){
   // 화면 표시용: 문장 끝(다./요./까? 등, 닫는 따옴표 포함) 뒤에서 끊는다. 원문 글자는 바꾸지 않는다.
   return text.split(/\n/).map(line=>{
@@ -2282,6 +2292,7 @@ function passageBlockHtml(examId, g){
   if(!t){ const pf0 = figP(examId, g.영역, g.지문범위); return pf0 ? figPassageHtml(pf0, '') : '<span class="na">이 지문은 원문이 수록되어 있지 않습니다.</span>'; }
   const notes = PASSAGE_NOTES[`${examId}||${g.영역}||${g.지문범위}`] || [];
   notes.forEach(n=>{ t = t.replace(n[2], ''); });
+  t = speakers(t);
   const pkey0 = `${examId}||${g.영역}||${g.지문범위}`;
   const g0 = g.items[0] || {};
   const gs = g0.갈래 || [];
@@ -2296,7 +2307,7 @@ function passageBlockHtml(examId, g){
     const useLines = prefs.lines && !gs.some(x=>POEM_GENRES.includes(x));
     const para = x=>{
       const head = /^\((가|나|다|라|마)\)$|^\[[A-Z]\]$|^<[^>]+>$|^\[(앞부분|중략|뒷부분)|^\((중략|전략|후략)\)$/.test(plainText(x)) || pShort(x, gs);
-      return `<p class="${head?'ph':''}">${useLines ? sentencesHtml(x) : escapeHtml(x)}</p>`;
+      return `<p class="${head?'ph':SPK_LINE.test(plainText(x))?'sp':''}">${useLines ? sentencesHtml(x) : escapeHtml(x)}</p>`;
     };
     body = `<div class="passage prose${useLines?' lines':''}">${BRACKETS[pkey0] ? brkProse(t, BRACKETS[pkey0], para) : paras.map(para).join('')}</div>`;
   }
@@ -2772,7 +2783,7 @@ const SHEET_CSS = `
 .kbk-r .kbk-lab{left:auto;right:0}
 .kbk > .pp:first-of-type{margin-top:0}
 .pp{text-align:justify;text-indent:.6em}
-.pp.cont{text-indent:0}
+.pp.cont{text-indent:0}.pp.sp{text-indent:0}
 .pp.pbrk{text-align-last:justify}
 .pp.ph{text-indent:0;font-weight:600}
 .poem{white-space:pre-wrap;text-indent:0;text-align:left}
@@ -2959,6 +2970,7 @@ function bkBlocks(groups, num, g, pt){
       } else {
         const notes = PASSAGE_NOTES[`${gr.examId}||${gr.영역}||${gr.지문범위}`] || [];
         notes.forEach(n=>{ t = t.replace(n[2], ''); });
+        t = speakers(t);
         const gs = gr.items[0].갈래 || [];
         const poemOnly = gs.length > 0 && gs.every(x=>POEM_GENRES.includes(x));
         /* v149: 꺾쇠([A]) 범위 — brkPrep 이 넣은 표시(\uE001+쪽+이름 … \uE002)로 문단·줄을 나누고 그 조각에 꺾쇠 정보를 붙인다 */
@@ -2990,7 +3002,7 @@ function bkBlocks(groups, num, g, pt){
             const head = /^\((가|나|다|라|마)\)$|^\[[A-Z]\]$|^<[^>]+>$|^\[(앞부분|중략|뒷부분)|^\((중략|전략|후략)\)$/.test(plainText(x)) || pShort(x, gs);
             const tok = x.split(' ');
             B.push({t:'text', tok, sep:' ', brk, make:(i,j,cont,brk2)=>
-              `<div class="pp${head?' ph':''}${cont||(mid&&i===0)?' cont':''}${brk2?' pbrk':''}">${brkBoxes(escapeHtml(tok.slice(i,j).join(' ')))}</div>`, box:gr.gk});
+              `<div class="pp${head?' ph':''}${!head&&i===0&&!mid&&SPK_LINE.test(plainText(x))?' sp':''}${cont||(mid&&i===0)?' cont':''}${brk2?' pbrk':''}">${brkBoxes(escapeHtml(tok.slice(i,j).join(' ')))}</div>`, box:gr.gk});
           };
           if(!brs.length) t.trim().split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(x=>pushPara(x, null, false));
           else {
@@ -3792,7 +3804,7 @@ footer .guide details{border-color:var(--line)!important;background:none!importa
 <script src="/middle-korean/js/config.js?v=93"></script>
 <script src="/middle-korean/js/ink.js?v=111"></script>
 <script src="/middle-korean/js/live.js?v=93"></script>
-<script src="js/account.js?v=152"></script>
+<script src="js/account.js?v=177"></script>
 <style id="v129-fav">
 .fav-btn{white-space:nowrap}
 .fav-btn.on{color:var(--brand);border-color:var(--brand);background:var(--brand-soft);font-weight:700}

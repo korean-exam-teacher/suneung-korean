@@ -98,7 +98,7 @@ select.cadd{width:92px;padding:4px 6px;font-size:13px;color:var(--sub)}
 <body>
 <header class="top"><span class="crumb"><a class="brand" href="/suneung-korean/">국어의 모든 것</a><i aria-hidden="true">›</i><a class="brand here" href="teacher.html" aria-current="page">선생님 화면</a></span><nav id="nav" hidden><a class="home" href="/suneung-korean/">처음 화면</a><button type="button" data-v="st" class="on">학생 현황</button><button type="button" data-v="asg">과제</button><button type="button" data-v="rs">응답률</button><button type="button" data-v="nt">공지</button><button type="button" data-v="adm" id="admTab" hidden>선생님 관리</button><button type="button" id="out">로그아웃</button></nav></header>
 <main class="wrap" id="main"></main>
-<script src="js/account.js?v=152" data-noui></script>
+<script src="js/account.js?v=177" data-noui></script>
 <script>
 (function(){
 /* account.js 와 같은 서버 주소를 쓴다 */
@@ -138,13 +138,13 @@ function applyPerm(){
   var hide=function(sel,on){ M.querySelectorAll(sel).forEach(function(e){ e.style.display=on?'none':''; }); };
   document.querySelectorAll('#nav [data-v="rs"]').forEach(function(b){ b.hidden=!can('rs'); });
   document.querySelectorAll('#nav [data-v="nt"]').forEach(function(b){ b.hidden=!can('nt'); });
-  hide('#mkGo',!can('asg')); hide('#clNew,#clDel,select.cadd',!can('cls')); hide('#mvTo,#mvGo',!can('mv'));
+  hide('#mkGo,#mkcGo',!can('asg')); hide('#clNew,#clDel,select.cadd',!can('cls')); hide('#mvTo,#mvGo',!can('mv'));
   if(!can('cls')) M.querySelectorAll('td select').forEach(function(e){ if(e.closest('tbody')) e.disabled=true; });
 }
 function paint(){
-  document.querySelectorAll('#nav [data-v]').forEach(function(b){ b.classList.toggle('on',b.dataset.v===(VIEW==='make'?'asg':VIEW)); });
-  if((VIEW==='make'&&!can('asg'))||(VIEW==='rs'&&!can('rs'))||(VIEW==='nt'&&!can('nt'))) VIEW='st';
-  if(VIEW==='make') makeView(); else if(VIEW==='asg') asgView(); else if(VIEW==='rs') rsView(); else if(VIEW==='nt') ntView(); else if(VIEW==='adm'&&ADM) admView(); else stView();
+  document.querySelectorAll('#nav [data-v]').forEach(function(b){ b.classList.toggle('on',b.dataset.v===(VIEW==='make'||VIEW==='mkc'?'asg':VIEW)); });
+  if(((VIEW==='make'||VIEW==='mkc')&&!can('asg'))||(VIEW==='rs'&&!can('rs'))||(VIEW==='nt'&&!can('nt'))) VIEW='st';
+  if(VIEW==='make') makeView(); else if(VIEW==='mkc') mkcView(); else if(VIEW==='asg') asgView(); else if(VIEW==='rs') rsView(); else if(VIEW==='nt') ntView(); else if(VIEW==='adm'&&ADM) admView(); else stView();
   applyPerm();
 }
 /* v108: 학생 한 명이 여러 학급에 — users.cls 는 학급 이름을 줄바꿈으로 이은 글자열 */
@@ -293,9 +293,9 @@ function evToggle(li){
 }
 /* ---------- 과제 ---------- */
 function asgView(){
-  var h='<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>과제</h1><p class="sub" style="margin:0">객관식은 학생이 제출하면 바로 채점되고, 서술형 답은 학생별로 읽을 수 있어요. ‘함께 풀기’를 누르면 학생이 보는 과제 화면이 그대로 열려요.</p></div><button class="btn pri" type="button" id="mkGo">＋ 기출 골라 과제 만들기</button></div>'+
+  var h='<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>과제</h1><p class="sub" style="margin:0">객관식은 학생이 제출하면 바로 채점되고, 서술형 답은 학생별로 읽을 수 있어요. ‘함께 풀기’를 누르면 학생이 보는 과제 화면이 그대로 열려요.</p></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" id="mkGo">＋ 기출 골라 과제 만들기</button><button class="btn" type="button" id="mkcGo" title="개념 학습 사이트의 학력평가 시험지·학습지(활동지)·담은 문항">＋ 개념 학습에서 과제 만들기</button></span></div>'+
     '<p class="sub" style="margin:10px 0 0">공무원 국어·수능·PSAT·LEET·중등임용·대학 논술 기출을 골라 과제나 모의고사(시간 제한)로 낼 수 있어요. 문제 화면에서 담은 문제로 내도 됩니다(\'과제로 내기\' 단추).</p>';
-  if(!D.asg.length){ M.innerHTML=h+'<p class="empty">아직 낸 과제가 없어요.</p>'; $('mkGo').onclick=function(){ VIEW='make'; paint(); }; return; }
+  if(!D.asg.length){ M.innerHTML=h+'<p class="empty">아직 낸 과제가 없어요.</p>'; $('mkGo').onclick=function(){ VIEW='make'; paint(); }; $('mkcGo').onclick=function(){ VIEW='mkc'; paint(); }; return; }
   h+='<div style="margin-top:18px">'+D.asg.slice().reverse().map(function(a){
     var aud=D.rows.filter(function(r){ return !a.cls||inC(r.sum.cls,a.cls); });
     var done=aud.filter(function(r){return r.sub[a.id];});
@@ -309,6 +309,7 @@ function asgView(){
   }).join('')+'</div>';
   M.innerHTML=h;
   $('mkGo').onclick=function(){ VIEW='make'; paint(); };
+  $('mkcGo').onclick=function(){ VIEW='mkc'; paint(); };
   M.querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){
     if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='정말 지우기'; b.title='지워도 문항별 응답률은 남아요'; return; }
     b.disabled=true; call('deleteSiteAssign',[PW,b.dataset.del]).then(function(r){ if(r.ok){ load(); } else { b.disabled=false; b.textContent=r.msg||'지우지 못했어요'; } }); }; });
@@ -318,7 +319,7 @@ function asgView(){
   M.querySelectorAll('.asg > .tw:not(.rs) tbody tr').forEach(function(tr){ tr.onclick=function(){ VIEW='st'; OPEN=tr.dataset.id; paint(); }; });
 }
 /* v107: 인쇄(미리 보기) — 학생 화면과 같은 /suneung-korean/js/asgprint.js */
-function printAsg(a,key){ script('/suneung-korean/js/asgprint.js?v=152').then(function(){ KMAPrint.open(a,{key:key||{}}); }).catch(function(){ alertMsg('인쇄 화면을 불러오지 못했어요.'); }); }
+function printAsg(a,key){ script('/suneung-korean/js/asgprint.js?v=177').then(function(){ KMAPrint.open(a,{key:key||{}}); }).catch(function(){ alertMsg('인쇄 화면을 불러오지 못했어요.'); }); }
 function alertMsg(t){ var m=$('mkMsg'); if(m) m.textContent=t; }
 /* ---------- 응답률 (v106) — 학생들이 과제·모의고사에서 고른 답을 문항·선택지별로 모은다. 선생님만 본다 ---------- */
 var RSOPEN=null, RS={src:'',sort:'n',open:null,mode:'all',busy:false,fit:true}, CIRC='①②③④⑤';
@@ -455,6 +456,59 @@ function showItem(it,el){
     if(!d||!d.q){ bx.innerHTML=link; return; }
     var g=''; (d.p||[]).forEach(function(p){ if(p.rng[0]<=it.gm.n&&it.gm.n<=p.rng[1]) g+='<img src="'+p.img+'" alt="지문">'; }); if(g) g='<div class="rx-pas">'+g+'</div>'; (d.q||[]).forEach(function(q){ if(q.n===it.gm.n) g+='<img src="'+q.img+'" alt="'+it.gm.n+'번">'; });
     bx.innerHTML=g||link; rxFlow(el); });
+}
+/* ---------- v177: 개념 학습(불휘 기픈 남ᄀᆞᆫ)에서 과제 만들기 — 학력평가 시험지·학습지(활동지)·담은 문항 ----------
+   고르면 그 화면이 이 창(탭)에서 열리고(주소 끝 ?asg=1), 개념 학습 화면이 과제 창(KMA.assign)을 바로 띄운다. 낸 과제는 이 '과제' 목록에 함께 보인다 */
+var MKC={tab:'hp',g:2,subj:'',q:''}, MKB='/middle-korean/';
+function mkcHp(){ if(MKC.hp) return Promise.resolve(MKC.hp);
+  return script(MKB+'data/hakpyeong/index.js?v=164').then(function(){ var X=window.HP_DATA; if(X&&X.exams){ MKC.hp=X.exams.map(function(e){ return {id:e.id,y:e.y,m:e.m,g:e.g,nf:!!e.nf}; }); } return MKC.hp||[]; }); }
+function mkcStd(){ if(MKC.stdP) return MKC.stdP;
+  var p=MKC.stdP=script(MKB+'js/catalog.js?v=100').then(function(){ return script(MKB+'data/manifest.js'); }).then(function(){
+    return Promise.all((window.KOREAN_FILES||[]).map(function(f){ return script(MKB+'data/subjects/'+f).catch(function(){}); })); }).then(function(){ KOREAN.finalize(); return KOREAN.SUBJECTS.filter(function(x){ return x.count; }); });
+  p.catch(function(){ if(MKC.stdP===p) MKC.stdP=null; }); return p; }
+function mkcA(href,txt,pri,title){ return '<a class="btn sm'+(pri?' pri':'')+'" href="'+esc(href)+'"'+(title?' title="'+esc(title)+'"':'')+' style="text-decoration:none">'+txt+'</a>'; }
+function mkcView(){
+  var T=[['hp','학력평가 시험지'],['ws','학습지(활동지)'],['set','담은 문항']];
+  M.innerHTML='<p style="margin:0 0 6px"><button class="lnk" type="button" id="mkcBack">← 과제 목록</button></p><h1>개념 학습에서 과제 만들기</h1>'+
+    '<p class="sub">개념 학습 사이트의 학력평가 시험지, 학습지(활동지), 담아 둔 문항을 과제로 낼 수 있어요. 고르면 그 화면이 이 창에서 열리고 과제 창이 바로 떠요. 반·마감·제목을 정해 내면 이 ‘과제’ 목록에 함께 보이고, 학생은 위쪽 ‘과제’에서 풀어요.</p>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 12px" role="tablist">'+T.map(function(t){ return '<button type="button" role="tab" class="btn sm'+(MKC.tab===t[0]?' pri':'')+'" aria-selected="'+(MKC.tab===t[0])+'" data-mt="'+t[0]+'">'+t[1]+'</button>'; }).join('')+'</div><div id="mkcB"><p class="sub">불러오는 중…</p></div>';
+  $('mkcBack').onclick=function(){ VIEW='asg'; history.replaceState(null,'','#asg'); paint(); };
+  M.querySelectorAll('[data-mt]').forEach(function(b){ b.onclick=function(){ MKC.tab=b.dataset.mt; mkcView(); }; });
+  var B=$('mkcB'), fail=function(){ B.innerHTML='<p class="empty">개념 학습 자료를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.</p>'; };
+  if(MKC.tab==='hp') mkcHp().then(function(L){ if(VIEW!=='mkc'||MKC.tab!=='hp') return; mkcHpPaint(B,L); }).catch(fail);
+  else if(MKC.tab==='ws') mkcStd().then(function(S){ if(VIEW!=='mkc'||MKC.tab!=='ws') return; mkcWsPaint(B,S); }).catch(fail);
+  else B.innerHTML='<p class="sub" style="margin-top:0">개념 학습 화면에서 문항 옆 ‘담기’를 눌러 모아 둔 문항(학력평가·평가원 기출·기초학력)을 한꺼번에 과제로 내요. 담은 문항은 그 기기(브라우저)에 저장되어 있어요. 60문항까지 낼 수 있어요.</p>'+
+    '<p>'+mkcA(MKB+'#/set?asg=1','담은 문항으로 과제 내기',true)+' '+mkcA(MKB+'#/set','담은 문항 먼저 보기')+'</p>';
+}
+function mkcHpPaint(B,ALL){
+  var g=MKC.g, L=ALL.filter(function(e){ return e.g===g; }), ys=[], ms=[];
+  L.forEach(function(e){ if(ys.indexOf(e.y)<0) ys.push(e.y); if(ms.indexOf(e.m)<0) ms.push(e.m); });
+  ys.sort(function(a,b){ return b-a; }); ms.sort(function(a,b){ return a-b; });
+  var go=function(e,s){ return MKB+'#/hp/'+e.g+'/'+encodeURIComponent(e.id)+'?asg=1'+(s?'&s='+encodeURIComponent(s):''); };
+  B.innerHTML='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+[1,2,3].map(function(x){ return '<button type="button" class="btn sm'+(x===g?' pri':'')+'" data-mg="'+x+'">고'+x+'</button>'; }).join('')+'</div>'+
+    '<p class="sub" style="margin:0 0 10px">회차를 누르면 그 시험지 전체(최대 60문항)가 과제 창에 담겨요. '+(g===3?'고3은 선택 과목(화법과 작문·언어와 매체)을 골라 주세요.':'')+' 그림·표 문항은 원본 그림으로 보여요.</p>'+
+    (L.length?'<div class="tw"><table><thead><tr><th>연도</th>'+ms.map(function(m){ return '<th>'+m+'월</th>'; }).join('')+'</tr></thead><tbody>'+ys.map(function(y){ return '<tr><td><b>'+y+'</b></td>'+ms.map(function(m){ var e=L.filter(function(x){ return x.y===y&&x.m===m; })[0];
+      if(!e) return '<td style="color:var(--sub)">–</td>';
+      var lab=g+'학년 '+y+'년 '+m+'월 학력평가';
+      return '<td style="white-space:nowrap">'+(g===3&&!e.nf?mkcA(go(e,'화작'),'화작',false,lab+' (화법과 작문)')+' '+mkcA(go(e,'언매'),'언매',false,lab+' (언어와 매체)'):mkcA(go(e),m+'월'+(e.nf?' <small>새 체제</small>':''),false,lab))+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>':'<p class="empty">이 학년의 학력평가가 아직 없어요.</p>');
+  B.querySelectorAll('[data-mg]').forEach(function(b){ b.onclick=function(){ MKC.g=+b.dataset.mg; mkcHpPaint(B,ALL); }; });
+}
+function mkcWsPaint(B,S){
+  if(!MKC.subj||!S.some(function(x){ return x.id===MKC.subj; })) MKC.subj=S[0]?S[0].id:'';
+  B.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><select id="mkcS" aria-label="과목">'+S.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===MKC.subj?' selected':'')+'>'+esc(x.name)+' ('+esc(x.grade)+')</option>'; }).join('')+'</select>'+
+    '<input type="search" id="mkcQ" placeholder="성취기준 번호나 주제로 찾기(모든 과목)" value="'+esc(MKC.q)+'" style="flex:1;min-width:200px"></div>'+
+    '<p class="sub" style="margin:0 0 10px">성취기준마다 학습지가 있어요. ‘과제로 내기’를 누르면 학습지 화면이 열리고, 고른 단계의 질문·활동은 서술형으로, 기출은 문항으로 과제 창에 담겨요. 단계를 바꾸고 싶으면 과제 창을 닫고 학습지 화면에서 고른 뒤 ‘이 활동지를 과제로 내기’를 누르세요.</p><div id="mkcL"></div>';
+  var draw=function(){ var q=String(MKC.q||'').replace(/\s+/g,'').toLowerCase(), h='';
+    (q?S:S.filter(function(x){ return x.id===MKC.subj; })).forEach(function(sj){
+      sj.areas.forEach(function(ar){
+        var st=ar.standards.filter(function(d){ return !q||(d.code+(d.title||'')+(d.text||'')).replace(/\s+/g,'').toLowerCase().indexOf(q)>=0; });
+        if(!st.length) return;
+        h+='<h3 style="margin:16px 0 6px;font-size:15px">'+(q?esc(sj.name)+' · ':'')+esc(ar.name)+'</h3><div class="tw"><table><tbody>'+st.map(function(d){
+          return '<tr><td style="white-space:nowrap;width:130px;color:var(--sub);font-size:13px">'+esc(d.code)+'</td><td>'+esc(d.title||d.text||'')+'</td><td style="white-space:nowrap;text-align:right">'+mkcA(MKB+'#/print/'+encodeURIComponent(d.code)+'?asg=1','과제로 내기',true)+' '+mkcA(MKB+'#/print/'+encodeURIComponent(d.code),'학습지 보기')+'</td></tr>'; }).join('')+'</tbody></table></div>'; }); });
+    $('mkcL').innerHTML=h||'<p class="empty">찾는 학습지가 없어요.</p>'; };
+  draw();
+  $('mkcS').onchange=function(){ MKC.subj=this.value; MKC.q=''; $('mkcQ').value=''; draw(); };
+  $('mkcQ').oninput=function(){ MKC.q=this.value; draw(); };
 }
 /* ---------- 기출 골라 과제 만들기 (v103: 공무원·수능·PSAT·LEET·임용·대학 논술) ---------- */
 var SRCS=[
