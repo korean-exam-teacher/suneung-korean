@@ -118,8 +118,9 @@
     return t;
   }
   /* 지문·제시 자료의 HTML: 밑줄·글자 상자 + 꺾쇠 묶음. key = 지문 키, 제시 자료는 "보기:" + 문항 키 */
-  function pasH(t, key) {
+  function pasH(t, key, own) {
     var M = window.ASG_SN_MARK, brs = M && M.b && key ? M.b[key] : null;
+    if (!brs && own && own.length) brs = own.map(function (b) { return String(b).split("|"); });   /* v175: 문항에 실려 온 꺾쇠(학력평가) */
     if (!brs || !t) return mkh(t);
     var x = brkPrep(String(t), brs); if (!/[\uE000-\uE002]/.test(x)) return mkh(t);
     x = x.replace(/\n+(?=\uE001)/g, "").replace(/\uE002\n/g, "\uE002"); var st = [];
@@ -205,15 +206,26 @@
   }
   function need() { return fbInit().then(function () { if (!uid()) throw { code: "relogin" }; return ME ? null : loadMe(); }); }
   function cleanItems(items) {
-    function pic(p) { p = p || {}; var s = String(p.s || ""); if (!/^\/(suneung|middle|nonsul|advanced|seonsul)-korean\//.test(s) || s.indexOf("..") >= 0) return null; return { s: s, w: +p.w || 800, h: +p.h || 600 }; }
+    function pic(p) { p = p || {}; var s = String(p.s || ""); if (!/^\/(suneung|middle|nonsul|advanced|seonsul)-korean\//.test(s) || s.indexOf("..") >= 0) return null;
+      var o = { s: s, w: +p.w || 800, h: +p.h || 600 };
+      /* v175: 쪽 그림의 한 부분(학력평가 지문·자료) — c = [x0, y0, x1, y1](w·h와 같은 단위) */
+      if (Array.isArray(p.c) && p.c.length === 4 && p.c.every(function (v) { return isFinite(+v); }) && +p.c[2] > +p.c[0] && +p.c[3] > +p.c[1]) o.c = p.c.map(function (v) { return Math.round(+v * 10) / 10; });
+      return o; }
     function st(s, n) { return String(s == null ? "" : s).trim().slice(0, n); }
     return (items || []).slice(0, 60).map(function (x) {
       if (!/^(hak|seo|sn|non|adv):/.test(String(x.k || ""))) return null;
       return { k: String(x.k).slice(0, 90), a: st(x.a, 30), title: st(x.title, 120), topic: st(x.topic, 160), src: st(x.src, 200), nc: Math.max(0, Math.min(5, +x.nc || 0)),
         q: (x.q || []).slice(0, 6).map(pic).filter(Boolean), p: x.p && x.p.imgs ? { lab: st(x.p.lab, 60), imgs: x.p.imgs.slice(0, 6).map(pic).filter(Boolean) } : null,
         gm: x.gm && /^[a-z]\w?\d?-20\d\d[a-z]?$/.test(String(x.gm.e || "")) ? { e: String(x.gm.e), n: +x.gm.n || 0 } : null,
-        txt: x.txt ? { pk: st(x.txt.pk, 80), pas: st(x.txt.pas, 7000), ask: st(x.txt.ask, 600), body: st(x.txt.body, 4000), ch: (x.txt.ch || []).slice(0, 5).map(function (c) { return st(c, 600); }) } : null };
+        txt: x.txt ? txtOf(x.txt) : null };
     }).filter(Boolean);
+    function txtOf(t) {
+      var o = { pk: st(t.pk, 80), pas: st(t.pas, 7000), ask: st(t.ask, 600), body: st(t.body, 4000), ch: (t.ch || []).slice(0, 5).map(function (c) { return st(c, 600); }) };
+      /* v175: 꺾쇠 묶음 — "표시|쪽|첫 줄 앞 글자|끝 줄 뒤 글자" 글줄(학력평가 지문. 수능 지문은 자리 파일에서) */
+      if (Array.isArray(t.brs) && t.brs.length) o.brs = t.brs.slice(0, 10).map(function (b) { return st(b, 160); }).filter(function (b) { return /^[A-E]\|[RLX]\|/.test(b); });
+      if (o.brs && !o.brs.length) delete o.brs;
+      return o;
+    }
   }
   function score(items, key, ans) { var sc = 0, n = 0; (items || []).forEach(function (it) { if (it.nc && key[it.k]) { n++; if (+ans[it.k] === key[it.k]) sc++; } }); return { sc: sc, n: n }; }
   function applyBatch(batch) {
@@ -974,7 +986,7 @@
   var printP = null;
   function printRun() {
     var a = CUR; if (!a) return;
-    printP = printP || (window.KMAPrint ? Promise.resolve() : loadJs("/suneung-korean/js/asgprint.js?v=152"));
+    printP = printP || (window.KMAPrint ? Promise.resolve() : loadJs("/suneung-korean/js/asgprint.js?v=175"));
     printP.then(function () { window.KMAPrint.open(a, {}); }).catch(function () { printP = null; var m = document.getElementById("kmaRM"); if (m) m.textContent = "인쇄 화면을 불러오지 못했어요."; });
   }
   function closeRun(quiet) { stopTick(); run.hidden = true; document.documentElement.style.overflow = ""; document.body.classList.remove("kma-running"); CUR = null; LIVEOPEN = ""; liveTell(); if (quiet !== true) openPanel(); }
@@ -1009,7 +1021,13 @@
       refresh(false);
     });
   }
-  function pic(p) { return '<img src="' + esc(p.s) + '" width="' + p.w + '" height="' + p.h + '" loading="lazy" alt="">'; }
+  function pic(p) {
+    if (p.c) {   /* v175: 쪽 그림의 한 부분만 */
+      var w = p.c[2] - p.c[0], hh = p.c[3] - p.c[1];
+      return '<span class="kcrop" style="display:block;position:relative;overflow:hidden;width:100%;max-width:' + Math.round(w / p.w * 1400) + 'px;margin:6px 0"><span style="display:block;padding-top:' + (hh / w * 100).toFixed(3) + '%"></span>' +
+        '<img src="' + esc(p.s) + '" alt="" loading="lazy" style="position:absolute;max-width:none;height:auto;margin:0;width:' + (p.w / w * 100).toFixed(3) + "%;left:" + (-p.c[0] / w * 100).toFixed(3) + "%;top:" + (-p.c[1] / hh * 100).toFixed(3) + '%"></span>';
+    }
+    return '<img src="' + esc(p.s) + '" width="' + p.w + '" height="' + p.h + '" loading="lazy" alt="">'; }
   function paintRun() {
     /* v125: 수능 글의 밑줄·글자 상자 — 표시가 없는 글(전에 낸 과제)이면 자리 파일을 받아 끼운 뒤 다시 그린다 */
     if (CUR && !CUR._snm && CUR.items.some(function (it) { return /^sn:/.test(it.k) && it.txt; })) {
@@ -1082,7 +1100,7 @@
         ph = px ? '<div class="pas kgp">' + px + "</div>" : it0.p.imgs.map(pic).join(""); }
       else if (c === "T" || c === "S") { wp = s.n.map(function (n) { return a.items[n]; }).filter(function (x) { return x.txt && x.txt.pas; })[0];
         if (!wp && c === "T") wp = a.items.filter(function (x) { return x.txt && x.txt.pas && "T" + (x.txt.pk || x._pk) === s.k; })[0];   /* 같은 지문의 문항이 떨어져 담겼으면 그 지문을 다시 보여 준다 */
-        if (wp) ph = '<div class="pas">' + pasH(wp.txt.pas, wp.txt.pk || wp._pk) + "</div>"; }
+        if (wp) ph = '<div class="pas">' + pasH(wp.txt.pas, wp.txt.pk || wp._pk, wp.txt.brs) + "</div>"; }
       else if (c === "G") { var gp = s.k.slice(1).split("|"), GT = window.GMText && GMText.get(gp[0]), gx = GT ? GMText.pas(GT, +gp[1]) : "";   /* v145: 글자로 옮긴 지문 */
         ph = gx ? '<div class="pas kgp">' + gx + "</div>" : '<div data-gmp="' + esc(s.k.slice(1)) + '"><span style="font-size:13px;color:var(--k-faint)">지문 그림을 불러오는 중…</span></div>'; }
       var qs = s.n.map(function (n) { return qHtml(a.items[n], n); }).join("");
@@ -1227,16 +1245,17 @@
   });
 
   /* ---------- 선생님: 과제로 내기 ---------- */
-  function assign(items) {
+  function assign(items, pre) {   /* v175: pre = { title, msg } — 과제 창에 미리 채운다 */
     if (ROLE && !can("asg")) { dim.hidden = false; box().innerHTML = '<h2 id="kmaH">과제로 내기</h2><p class="s">관리자가 이 기능을 꺼 두었어요.</p><div class="row"><button class="btn" type="button" id="kmaX">닫기</button></div>'; document.getElementById("kmaX").onclick = closePanel; return; }
     if (FBCFG && !ss("kma.tpw")) {
       dim.hidden = false; box().innerHTML = '<h2 id="kmaH">과제로 내기</h2><p class="s">선생님인지 확인하는 중…</p>';
-      call("teacherPing", []).then(function (r) { if (r.ok) ss("kma.tpw", "fb"); assign2(items); });
+      call("teacherPing", []).then(function (r) { if (r.ok) ss("kma.tpw", "fb"); assign2(items, pre); });
       return;
     }
-    assign2(items);
+    assign2(items, pre);
   }
-  function assign2(items) {
+  function assign2(items, pre) {
+    pre = pre || {};
     var pw = ss("kma.tpw");
     dim.hidden = false;
     if (!pw) {
@@ -1245,8 +1264,8 @@
     }
     var noKey = items.filter(function (x) { return x.nc && !x.ans; }).length;
     box().innerHTML = '<h2 id="kmaH">과제로 내기</h2><p class="s">담은 ' + items.length + "문항을 학생들에게 과제로 냅니다. 객관식은 학생이 제출하면 바로 채점되고, 정답은 제출한 뒤에만 보여요." + (noKey ? " (정답이 없는 " + noKey + "문항은 채점하지 않아요.)" : "") + "</p>" +
-      '<label class="f" for="kmaT">제목</label><input type="text" id="kmaT" maxlength="60" value="' + esc(new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric" }) + " 과제") + '">' +
-      '<label class="f" for="kmaG">안내 말(선택)</label><textarea id="kmaG" maxlength="400" style="min-height:70px"></textarea>' +
+      '<label class="f" for="kmaT">제목</label><input type="text" id="kmaT" maxlength="60" value="' + esc(pre.title ? String(pre.title).slice(0, 60) : new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric" }) + " 과제") + '">' +
+      '<label class="f" for="kmaG">안내 말(선택)</label><textarea id="kmaG" maxlength="400" style="min-height:70px">' + esc(pre.msg ? String(pre.msg).slice(0, 400) : "") + '</textarea>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f" for="kmaD">마감일(선택)</label><input type="date" id="kmaD"></div><div><label class="f" for="kmaC">학급</label><select id="kmaC"><option value="">불러오는 중…</option></select></div></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f" for="kmaK">종류</label><select id="kmaK"><option value="">과제 · 시간 제한 없음</option><option value="exam">모의고사 · 시간 제한</option></select></div><div><label class="f" for="kmaMin">제한 시간(분)</label><input type="text" inputmode="numeric" id="kmaMin" maxlength="3" value="' + Math.max(5, Math.round(items.length * 1.5)) + '" disabled></div></div>' +
       '<div class="msg" id="kmaM" role="alert"></div><div class="row"><button class="btn pri" type="button" id="kmaGo">과제 내기</button><button class="btn" type="button" id="kmaX">닫기</button></div>';

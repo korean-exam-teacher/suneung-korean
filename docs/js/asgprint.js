@@ -56,6 +56,17 @@
   var IMG = {}, GMQ = {}, CUT = {}, GMT = "/advanced-korean/gm/t/", TXB = "/advanced-korean/tx/";
   /* v147: PSAT 문항 열쇠 adv:psat:PS2025A-07 → {회차, 번호, 묶음(지문 그림 이름의 19-20)} */
   function txOf(it) { var m = /^adv:(psat|leet):((?:PS|LEET)\d{4}[A-Z])-(\d+)$/.exec(it && it.k || ""); if (!m) return null; var p = it.p && it.p.imgs && it.p.imgs[0], s = p && /-p(\d+-\d+)\.webp/.exec(p.s || ""); return { kind: m[1], e: m[2], n: +m[3], set: s ? s[1] : "" }; }
+  /* v175: 쪽 그림의 한 부분(c = [x0, y0, x1, y1], 단위는 w·h = 쪽 크기 pt — 학력평가 지문·자료) — 잘라 새 그림으로. 크기: 원본 시험지 한 단(쪽 너비의 0.44쯤)이 과제 시험지 한 단(약 88mm)과 같게 */
+  function loadPic(p) {
+    if (!p.c) return loadImg(p.s);
+    return loadImg(p.s).then(function (r) {
+      if (!r.ok || !r.im) return r;
+      var k = r.w / p.w, x = Math.round(p.c[0] * k), y = Math.round(p.c[1] * k), w = Math.max(1, Math.round((p.c[2] - p.c[0]) * k)), h = Math.max(1, Math.round((p.c[3] - p.c[1]) * k));
+      try { var cv = document.createElement("canvas"); cv.width = w; cv.height = h; var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, w, h); cx.drawImage(r.im, x, y, w, h, 0, 0, w, h);
+        var mm = 200 / r.w; return { ok: true, src: cv.toDataURL("image/png"), w: w, h: h, im: cv, mmpp: mm, dpi: 25.4 / mm };
+      } catch (e) { return r; }
+    });
+  }
   function loadImg(src) {
     return IMG[src] || (IMG[src] = new Promise(function (res) { var im = new Image(); im.onload = function () { res({ ok: true, src: src, w: im.naturalWidth, h: im.naturalHeight, im: im }); }; im.onerror = function () { res({ ok: false, src: src, w: 760, h: 200 }); }; im.src = src; }));
   }
@@ -264,10 +275,10 @@
         if (tp.pas) o.gpas = tp.pas;
         else need.push(loadImg(TXB + tx.kind + "/i/" + tp.img[0]).then(function (r) { r.dpi = TT.dpi / tsc; o.pimgs.push(r); }));
       }
-      else if (it.p && it.p.imgs && it.p.imgs.length) { o.key = "p|" + it.p.imgs[0].s; it.p.imgs.forEach(function (p) { need.push(loadImg(p.s).then(function (r) { o.pimgs.push(r); })); }); }
+      else if (it.p && it.p.imgs && it.p.imgs.length) { o.key = "p|" + it.p.imgs[0].s + (it.p.imgs[0].c ? "#" + it.p.imgs[0].c.join(",") : ""); it.p.imgs.forEach(function (p, i) { need.push(loadPic(p).then(function (r) { o.pimgs[i] = r; })); }); }
       if (tq && tq.ask) { o.gt = tq; if (tq.fig) need.push(loadImg(TXB + tx.kind + "/i/" + tq.fig[0]).then(function (r) { r.mmpp = 25.4 / TT.dpi * tsc; o.qimgs[0] = r; })); }
       else if (tq && tq.img) need.push(loadImg(TXB + tx.kind + "/i/" + tq.img[0]).then(function (r) { r.mmpp = 25.4 / TT.dpi * tsc; r.nx = tq.nx; o.gimg = r; }));
-      else (it.q || []).forEach(function (p, i) { need.push(loadImg(p.s).then(function (r) { o.qimgs[i] = r; })); });
+      else (it.q || []).forEach(function (p, i) { need.push(loadPic(p).then(function (r) { o.qimgs[i] = r; })); });
       if (it.gm) need.push(gmQ(it.gm.e).then(function (d) {
         if (!d || !d.q) { o.gmNote = "이 문항은 시험지 쪽 그림으로만 있어요. 화면에서 ‘시험지에서 보기’로 확인하세요."; return null; }
         /* v144: 글자로 옮긴 공무원 문항(gm/t) — 글자 크기를 시험지 글자에 맞춘 배율 */
