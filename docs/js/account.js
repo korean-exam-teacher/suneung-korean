@@ -286,6 +286,9 @@
       return rows;
     });
   }
+  /* v180: 서·논술형 채점 자료(선생님만 읽는 asgKey/_g_{과제}) */
+  function seoG(aid) { return DB.collection("asgKey").doc("_g_" + aid); }
+  function seoId(aid) { aid = String(aid || ""); return /^s\d{6,}$/.test(aid) ? aid : ""; }
   var FBA = {
     siteSignup: function (id, pw, name) {
       name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 20);
@@ -442,6 +445,7 @@
       var keep = Promise.all([DB.collection("asg").doc(aid).get(), DB.collection("asgKey").doc(aid).get(), DB.collection("subs").doc(aid).get(), statDoc().get()]).then(function (x) {
         var a = x[0].data() || {}, key = (x[1].data() || {}).key || {}, old = (x[3].data() || {}).it || {}, resp = respOf(a.items, x[2].data() || {}), it = {};
         (a.items || []).forEach(function (q) {
+          if (a.kind === "seo") return;   /* v180: 서·논술형 문항은 응답 보관함에 넣지 않는다 */
           var o = old[q.k] || {}, c = (o.c || [0, 0, 0, 0, 0, 0]).slice(0, 6), r = resp[q.k];
           if (r) for (var i = 0; i < 6; i++) c[i] = (+c[i] || 0) + r[i];
           it[q.k] = { t: String(q.title || "").slice(0, 80), a: String(q.a || "").slice(0, 30), nc: q.nc || 0, ans: key[q.k] || o.ans || 0, c: c, u: (o.u || 0) + 1, at: a.created || Date.now() };
@@ -450,8 +454,109 @@
       }).catch(function () { return null; });
       return keep.then(function () {
         var wb = DB.batch(); ["asg", "asgKey", "subs"].forEach(function (c) { wb.delete(DB.collection(c).doc(aid)); });
+        wb.delete(seoG(aid));   /* v180: 서·논술형 채점 자료도 함께 */
         return wb.commit();
       }).then(function () { return FBA.teacherSite(); }).then(function (r) { return { ok: true, list: r.asg, stat: r.stat }; });
+    },
+    /* v180: 서·논술형(곶 됴코 여름 하ᄂᆞ니) — 기준표로 채점. js 는 /seonsul-korean/js/seo.js (KMA.seo 로 부른다)
+       asg/{과제}: 보통 과제와 같은 틀(문항은 서술형 nc:0, 학생은 '과제'에서 써서 냄) + kind:"seo", pts{문항 번호:배점}. 공개한 뒤에만 rel(시각)·rb(채점 요소)·ex(예시 답)
+       asgKey/_g_{과제}: 선생님만 읽음 — rb{문항:[{t,p}]}·ex·memo·g{학생:{문항:{e,c,fb}}}·p{종이 답안지:{no,uid,t{문항:옮긴 글}}}
+         (채점 요소는 답을 알려 주므로 공개 전에는 학생이 읽는 asg 에 두지 않는다)
+       공개하면 users/{uid}.seo.{과제} 에 그 학생의 결과를 적는다(학생은 자기 것만 읽음) */
+    seoSave: function (pw, a) {
+      if (off("asg")) return Promise.resolve(NOPERM);
+      a = a || {}; var old = seoId(a.id), id = old || "s" + Date.now(), items = [], rb = {}, ex = {}, memo = {}, pts = {};
+      (a.qs || []).slice(0, 20).forEach(function (q) {
+        var ask = String(q.ask || "").trim().slice(0, 600);
+        var els = (q.rb || []).slice(0, 8).map(function (e) { return { t: String(e.t || "").trim().slice(0, 120), p: Math.max(0, Math.min(100, Math.round(+e.p || 0))) }; }).filter(function (e) { return e.t; });
+        if (!ask || !els.length) return;
+        var n = items.length + 1;
+        items.push({ k: "seo:" + id + ":" + n, a: "서·논술형", title: "서·논술형 [" + els.reduce(function (x, e) { return x + e.p; }, 0) + "점]", topic: "", src: "", nc: 0, q: [], p: null, gm: null, txt: { pk: "", pas: "", ask: ask, body: String(q.body || "").trim().slice(0, 4000), ch: [] } });
+        rb[n] = els; ex[n] = String(q.ex || "").trim().slice(0, 1500); memo[n] = String(q.memo || "").trim().slice(0, 1000);
+        pts[n] = els.reduce(function (x, e) { return x + e.p; }, 0);
+      });
+      if (!items.length) return Promise.resolve({ ok: false, msg: "문항과 채점 요소를 한 개 이상 넣어 주세요." });
+      var doc = { title: String(a.title || "").trim().slice(0, 60) || "서·논술형 평가", msg: String(a.msg || "").trim().slice(0, 400),
+        due: /^\d{4}-\d{2}-\d{2}$/.test(String(a.due || "")) ? a.due : "", cls: String(a.cls || "").trim().slice(0, 20), items: items, kind: "seo", pts: pts, paper: a.paper ? 1 : 0 };
+      return fbInit().then(function () {
+        if (!old) {
+          doc.created = Date.now(); doc.by = uid(); doc.byId = myId();
+          var wb = DB.batch(); wb.set(DB.collection("asg").doc(id), doc); wb.set(DB.collection("asgKey").doc(id), { key: {} }); wb.set(seoG(id), { rb: rb, ex: ex, memo: memo });
+          return wb.commit();
+        }
+        return DB.collection("asg").doc(id).get().then(function (d) {
+          if (!d.exists) throw { code: "gone" };
+          if (((d.data() || {}).items || []).length !== items.length) throw { code: "count" };
+          if ((d.data() || {}).rel) { doc.rb = rb; doc.ex = ex; }   /* 이미 공개한 평가는 학생이 보는 기준표·예시 답도 함께 고친다 */
+          return DB.collection("asg").doc(id).update(doc);
+        }).then(function () { return seoG(id).set({ rb: rb, ex: ex, memo: memo }, { merge: true }); });
+      }).then(function () { return { ok: true, id: id }; }).catch(function (e) {
+        if (e && e.code === "gone") return { ok: false, msg: "없어진 평가예요." };
+        if (e && e.code === "count") return { ok: false, msg: "이미 낸 평가는 문항 수를 바꿀 수 없어요." };
+        throw e;
+      });
+    },
+    seoList: function () {
+      return fbInit().then(function () { return DB.collection("asg").orderBy("created").get(); }).then(function (q) {
+        var list = []; q.forEach(function (d) { var a = d.data() || {}; if (a.kind === "seo") list.push({ id: d.id, title: a.title || "", cls: a.cls || "", due: a.due || "", created: a.created || 0, rel: a.rel || 0, n: (a.items || []).length, paper: a.paper || 0 }); });
+        return { ok: true, list: list };
+      });
+    },
+    seoLoad: function (pw, aid) {
+      aid = seoId(aid); if (!aid) return Promise.resolve({ ok: false, msg: "없는 평가예요." });
+      return fbInit().then(function () { return Promise.all([DB.collection("asg").doc(aid).get(), seoG(aid).get(), DB.collection("subs").doc(aid).get(), teacherRows()]); }).then(function (x) {
+        if (!x[0].exists) return { ok: false, msg: "없어진 평가예요." };
+        var a = x[0].data() || {}; a.id = aid;
+        var rows = x[3].filter(function (r) { return !r.tch && (!a.cls || inCls(r.sum.cls, a.cls)); }).map(function (r) { return { uid: r.uid, id: r.id, name: r.name }; });
+        return { ok: true, a: a, g: x[1].data() || {}, subs: x[2].data() || {}, rows: rows };
+      });
+    },
+    /* patch = { g:{학생:{문항:{e,c,fb}}}, p:{종이 답안지:{…}} } 를 합쳐 적는다. del = [["p", 답안지], ["g", 학생]] 은 지운다 */
+    seoPut: function (pw, aid, patch, del) {
+      aid = seoId(aid); if (!aid) return Promise.resolve({ ok: false, msg: "없는 평가예요." });
+      patch = patch || {}; var o = {}; if (patch.g) o.g = patch.g; if (patch.p) o.p = patch.p;
+      var ds = (del || []).filter(function (d) { return d && (d[0] === "p" || d[0] === "g") && /^[A-Za-z0-9_]{1,40}$/.test(String(d[1])); });
+      return fbInit().then(function () { return Object.keys(o).length ? seoG(aid).set(o, { merge: true }) : null; }).then(function () {
+        if (!ds.length) return null;
+        var args = []; ds.forEach(function (d) { args.push(new firebase.firestore.FieldPath(d[0], String(d[1])), firebase.firestore.FieldValue.delete()); });
+        var ref = seoG(aid); return ref.update.apply(ref, args);
+      }).then(function () { return { ok: true }; });
+    },
+    /* 공개: res = { 학생 uid: { sc, max, q:{문항:{e,sc,fb}}, t:{문항: 종이 답안을 옮긴 글} } } */
+    seoRelease: function (pw, aid, res) {
+      aid = seoId(aid); if (!aid) return Promise.resolve({ ok: false, msg: "없는 평가예요." });
+      res = res || {}; var now = Date.now(), us = Object.keys(res).filter(function (u) { return /^[A-Za-z0-9]{10,40}$/.test(u); }), G0 = null, nOk = 0;
+      return fbInit().then(function () { return seoG(aid).get(); }).then(function (d) {
+        G0 = d.data() || {};
+        /* 학생마다 따로 적는다 — 없어진 아이디 하나 때문에 모두 실패하지 않게 */
+        return Promise.all(us.map(function (u) { var o = {}, r = res[u] || {}; o["seo." + aid] = { at: now, sc: +r.sc || 0, max: +r.max || 0, q: r.q || {}, t: r.t || {} };
+          return uref(u).update(o).then(function () { return 1; }, function () { return 0; }); }));
+      }).then(function (okv) { nOk = okv.filter(Boolean).length; if (us.length && !nOk) throw { code: "none" };
+        return DB.collection("asg").doc(aid).update({ rel: now, rb: G0.rb || {}, ex: G0.ex || {} }); })
+        .then(function () { return seoG(aid).set({ rel: now }, { merge: true }); }).then(function () { return { ok: true, at: now, n: nOk, miss: us.length - nOk }; })
+        .catch(function (e) { if (e && e.code === "none") return { ok: false, msg: "학생 기록에 적지 못했어요. 선생님 아이디로 다시 로그인해 주세요." }; throw e; });
+    },
+    seoDelete: function (pw, aid) {
+      aid = seoId(aid); if (!aid) return Promise.resolve({ ok: false, msg: "없는 평가예요." });
+      if (off("asg")) return Promise.resolve(NOPERM);
+      return fbInit().then(function () { var wb = DB.batch(); ["asg", "asgKey", "subs"].forEach(function (c) { wb.delete(DB.collection(c).doc(aid)); }); wb.delete(seoG(aid)); return wb.commit(); }).then(function () { return { ok: true }; });
+    },
+    /* 학생: 내 서·논술형 평가 목록, 한 평가의 내 결과 */
+    seoMyList: function () {
+      return need().then(function () { return Promise.all([DB.collection("asg").orderBy("created").get(), uref().get()]); }).then(function (x) {
+        var u = x[1].data() || {}, list = [];
+        x[0].forEach(function (d) { var a = d.data() || {}; if (a.kind !== "seo" || (a.cls && !inCls(u.cls, a.cls))) return;
+          list.push({ id: d.id, title: a.title || "", due: a.due || "", n: (a.items || []).length, done: !!(u.sub || {})[d.id], res: !!(u.seo || {})[d.id], rel: a.rel || 0 }); });
+        return { ok: true, list: list };
+      });
+    },
+    seoMine: function (aid) {
+      aid = seoId(aid); if (!aid) return Promise.resolve({ ok: false, msg: "없는 평가예요." });
+      return need().then(function () { return Promise.all([DB.collection("asg").doc(aid).get(), uref().get()]); }).then(function (x) {
+        if (!x[0].exists) return { ok: false, msg: "없어진 평가예요." };
+        var a = x[0].data() || {}, u = x[1].data() || {}; a.id = aid;
+        return { ok: true, a: a, mine: (u.seo || {})[aid] || null, ans: ((u.sub || {})[aid] || {}).ans || {} };
+      });
     },
     /* v104: 이름 — 학생이 스스로(siteSetName), 선생님이 학생 것을(setName) */
     siteSetName: function (name) {
@@ -638,6 +743,9 @@
     fbApp: FBCFG ? function () { return fbInit().then(function () { return firebase.apps.filter(function (a) { return a.name === "kma"; })[0] || null; }); } : null,
     liveAsg: function (aid, ratio) { liveAsg(aid, ratio); },
     name: function () { return (SUM && SUM.name) || ""; },
+    /* v180: 서·논술형 — seo 로 시작하는 기능만 부른다(선생님 기능은 규칙이 선생님만 허락). classes = 내 학급 이름 */
+    seo: function (fn, args) { return /^seo[A-Z][A-Za-z]*$/.test(String(fn)) ? call(fn, args) : Promise.resolve({ ok: false, msg: "없는 기능이에요." }); },
+    classes: function () { return call("teacherClasses", [ss("kma.tpw") || ""]); },
     record: record, assign: assign, open: function () { openPanel(); }, G: G, gate: false, logout: function () { logout(); },
     /* v129: 지문 즐겨찾기 — users/{uid}.fav.sn = { 지문 키: 넣은 시각(뺀 것은 음수) }. 수능 화면이 쓴다. 못 읽거나 못 쓰면 null/false(그때는 그 기기에만 남는다)
        v130: 모든 단계로 — 갈래(ns: sn·hak·non·adv·gm)마다 users/{uid}.fav.<ns>. js/fav.js(KFAV)가 쓴다.
@@ -901,7 +1009,7 @@
       if (!ASG) { B.innerHTML = '<p class="s" style="margin-top:14px">불러오는 중…</p>'; return; }
       B.innerHTML = ASG.length ? '<ul class="al" style="margin-top:12px">' + ASG.slice().reverse().map(function (a) {
         var d = a.done, x = isExam(a), st = d ? '<span class="tag done">제출 ' + (d.n ? d.sc + "/" + d.n : "") + "</span>" : (a.due ? '<span class="tag">마감 ' + a.due.slice(5).replace("-", ".") + "</span>" : "");
-        return '<li><span><b>' + esc(a.title) + "</b><small>" + a.items.length + "문항" + (x ? " · 모의고사 " + a.min + "분" : "") + (a.msg ? " · " + esc(a.msg.slice(0, 40)) : "") + '</small></span><button class="btn" type="button" data-a="' + esc(a.id) + '">' + (d ? "다시 보기" : x ? (examSt(a) ? "이어 풀기" : "시작") : "풀기") + "</button>" + st + "</li>";
+        return '<li><span><b>' + esc(a.title) + "</b><small>" + a.items.length + "문항" + (x ? " · 모의고사 " + a.min + "분" : "") + (a.msg ? " · " + esc(a.msg.slice(0, 40)) : "") + '</small></span><button class="btn" type="button" data-a="' + esc(a.id) + '">' + (d ? "다시 보기" : x ? (examSt(a) ? "이어 풀기" : "시작") : "풀기") + "</button>" + (a.kind === "seo" && a.rel ? '<a class="btn" href="/seonsul-korean/#/r/' + esc(a.id) + '" style="text-decoration:none">결과</a>' : "") + st + "</li>";
       }).join("") + "</ul>" : '<p class="s" style="margin-top:14px">선생님이 낸 과제가 없어요.</p>';
       B.querySelectorAll("[data-a]").forEach(function (b) { b.onclick = function () { openRun(b.dataset.a); }; });
     }
@@ -1117,9 +1225,10 @@
       h += ph ? '<div class="set"><div class="set-p" data-ls="' + si + '">' + ph + '</div><div class="set-q">' + qs + "</div></div>" : qs;
     });
     h += "</div>";
-    var left = a.items.filter(function (it) { return it.nc ? !ANS[it.k] : !String(ANS[it.k] || "").trim(); }).length;
+    /* v180: 서술형은 쓰는 동안 화면을 다시 그리지 않으므로 '안 푼 문제' 수를 그때그때 다시 센다 */
+    var leftOf = function () { return a.items.filter(function (it) { return it.nc ? !ANS[it.k] : !String(ANS[it.k] || "").trim(); }).length; }, left = leftOf();
     h += '<div class="foot">' + (tv ? '<span style="font-size:14px;color:var(--k-sub)">' + (lc ? "수업 <b style=\"letter-spacing:2px;color:var(--k-ink)\">" + esc(lc) + "</b> · 학생 화면에도 이 과제가 떠 있어요" : "학생과 함께 보려면") + "</span>" + (lc ? "" : (can("live") && window.Live && Live.open ? '<button class="btn pri" type="button" id="kmaLv">학생 화면에 띄우기(수업 열기)</button>' : "")) + '<button class="btn" type="button" id="kmaRX2">닫기</button>' : done ? '<span style="font-size:14px">제출했어요' + (a.done.n ? " · " + a.done.sc + "/" + a.done.n + "점" : "") + '</span><button class="btn" type="button" id="kmaRX2">닫기</button>'
-      : '<span style="font-size:14px;color:var(--k-sub)">' + (left ? "안 푼 문제 " + left + "개" : "다 풀었어요") + '</span><button class="btn pri" type="button" id="kmaSub">제출하기</button>') + '<span class="msg" id="kmaRM" role="alert" style="margin:0"></span></div>';
+      : '<span id="kmaLeft" style="font-size:14px;color:var(--k-sub)">' + (left ? "안 푼 문제 " + left + "개" : "다 풀었어요") + '</span><button class="btn pri" type="button" id="kmaSub">제출하기</button>') + '<span class="msg" id="kmaRM" role="alert" style="margin:0"></span></div>';
     var keepIn = {};   /* v127: 지문 칸 안에서 보던 자리(답을 고르면 화면을 다시 그리므로) */
     if (run._cur === a.id) [].forEach.call(run.querySelectorAll(".set-p[data-ls]"), function (e) { if (e.scrollTop) keepIn[e.getAttribute("data-ls")] = e.scrollTop; });
     run._cur = a.id; run._keepIn = keepIn;
@@ -1132,10 +1241,13 @@
     var tk = document.getElementById("kmaTK"); if (tk) tk.onclick = function () { TSHOW = !TSHOW; var y = run.scrollTop; paintRun(); keepY(y); };
     var lv = document.getElementById("kmaLv"); if (lv) lv.onclick = function () { lv.disabled = true; Live.open(); var n = 0, iv = setInterval(function () { if ((Live.code && Live.code()) || ++n > 20) { clearInterval(iv); if (!run.hidden && CUR && CUR.t) { var y = run.scrollTop; paintRun(); keepY(y); liveTell(); } } }, 400); };
     run.querySelectorAll(".ch[data-k]").forEach(function (b) { b.onclick = function () { ANS[b.dataset.k] = +b.dataset.n; if (!tv) ls("kma.d." + a.id, ANS); var y = run.scrollTop; paintRun(); keepY(y); }; });
-    run.querySelectorAll("textarea[data-w]").forEach(function (t) { t.oninput = function () { ANS[t.dataset.w] = t.value; if (!tv) ls("kma.d." + a.id, ANS); }; });
+    run.querySelectorAll("textarea[data-w]").forEach(function (t) { t.oninput = function () { ANS[t.dataset.w] = t.value; if (!tv) ls("kma.d." + a.id, ANS);
+      var l = leftOf(), le = document.getElementById("kmaLeft"), b = document.getElementById("kmaSub"), m = document.getElementById("kmaRM");
+      if (le) le.textContent = l ? "안 푼 문제 " + l + "개" : "다 풀었어요";
+      if (b && b.dataset.sure) { delete b.dataset.sure; b.textContent = "제출하기"; if (m) m.textContent = ""; } }; });
     var sb = document.getElementById("kmaSub");
     if (sb) sb.onclick = function () {
-      if (left && !over && !confirmLeft(sb, left)) return;
+      var l = leftOf(); if (l && !over && !confirmLeft(sb, l)) return;
       doSubmit(false);
     };
   }
