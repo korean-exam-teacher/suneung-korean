@@ -57,7 +57,7 @@
     function cl() { return (u ? "</u>" : "") + (d ? "</b>" : "") + (g ? "</span>" : ""); }
     for (i = 0; i < h.length; i++) { k = h.charCodeAt(i);
       if (k < 0xFDD0 || k > 0xFDD7) { out += h.charAt(i); continue; }
-      if (k === 0xFDD2 || k === 0xFDD3) { if ((k === 0xFDD2) === !!box) continue; out += cl() + (k === 0xFDD2 ? '<span class="bx">' : "</span>") + op(); box = k === 0xFDD2 ? 1 : 0; continue; }
+      if (k === 0xFDD2 || k === 0xFDD3) { if ((k === 0xFDD2) === !!box) continue; out += cl() + (k === 0xFDD2 ? (/^\u3000+\S{0,4}\u3000*\uFDD3/.test(h.substr(i + 1, 60)) ? '<span class="bx bk">' : '<span class="bx">') : "</span>") + op(); box = k === 0xFDD2 ? 1 : 0; continue; }
       nu = k === 0xFDD0 ? 1 : k === 0xFDD1 ? 0 : u; nd = k === 0xFDD4 ? 1 : k === 0xFDD5 ? 0 : d; ng = k === 0xFDD6 ? 1 : k === 0xFDD7 ? 0 : g;
       if (nu === u && nd === d && ng === g) continue;
       out += cl(); u = nu; d = nd; g = ng; out += op(); }
@@ -853,7 +853,7 @@
     ".kma-run .kgq{font-size:16.5px;margin:8px 0}.kma-run .kgq img{margin:8px auto}.kma-run .kgp{white-space:normal;font-size:15.5px}.kma-run .kgp .gmx-poem{white-space:pre-wrap}.kma-run .gmx-qbl{--gmx-bg:var(--k-bg)}"
   ].join("\n");
   document.head.appendChild(css);
-  if (!document.getElementById("kma-font")) { var kf = document.createElement("link"); kf.id = "kma-font"; kf.rel = "stylesheet"; kf.href = "/suneung-korean/fonts/kma/kma.css?v=150"; document.head.appendChild(kf); }
+  if (!document.getElementById("kma-font")) { var kf = document.createElement("link"); kf.id = "kma-font"; kf.rel = "stylesheet"; kf.href = "/suneung-korean/fonts/kma/kma.css?v=186"; document.head.appendChild(kf); }
 
   var pill = document.createElement("button"); pill.type = "button"; pill.className = "kma kma-pill";
   var dim = document.createElement("div"); dim.className = "kma kma-dim"; dim.hidden = true;
@@ -1104,7 +1104,7 @@
   var printP = null;
   function printRun() {
     var a = CUR; if (!a) return;
-    printP = printP || (window.KMAPrint ? Promise.resolve() : loadJs("/suneung-korean/js/asgprint.js?v=177"));
+    printP = printP || (window.KMAPrint ? Promise.resolve() : loadJs("/suneung-korean/js/asgprint.js?v=186"));
     printP.then(function () { window.KMAPrint.open(a, {}); }).catch(function () { printP = null; var m = document.getElementById("kmaRM"); if (m) m.textContent = "인쇄 화면을 불러오지 못했어요."; });
   }
   function closeRun(quiet) { stopTick(); run.hidden = true; document.documentElement.style.overflow = ""; document.body.classList.remove("kma-running"); CUR = null; LIVEOPEN = ""; liveTell(); if (quiet !== true) openPanel(); }
@@ -1253,7 +1253,7 @@
   }
   /* v145: 공무원 문항 글자 자료 — gmtext.js(화면·인쇄 같은 글) */
   var GMTP = null;
-  function gmText() { if (window.GMText) return Promise.resolve(window.GMText); return GMTP || (GMTP = loadJs("/suneung-korean/js/gmtext.js?v=152").then(function () { return window.GMText || null; }, function () { GMTP = null; return null; })); }
+  function gmText() { if (window.GMText) return Promise.resolve(window.GMText); return GMTP || (GMTP = loadJs("/suneung-korean/js/gmtext.js?v=186").then(function () { return window.GMText || null; }, function () { GMTP = null; return null; })); }
   function gmQ(it) { if (!window.GMText) return null; var t = txOf(it), T = t ? GMText.get(t.e, t.kind) : it.gm ? GMText.get(it.gm.e) : null, q = T && GMText.q(T, t ? t.n : it.gm.n); return q && q.ask !== undefined ? q : null; }
   /* v147: PSAT 문항 열쇠 adv:psat:PS2025A-07 → {회차, 번호, 묶음} */
   /* 화면(과제 풀기)에서 글자로 보이는 것은 PSAT만 — LEET·임용 화면은 원본 그림(선생님 방침 2026-11-25). 인쇄(asgprint)는 LEET 2024~2026도 글자 */

@@ -12,7 +12,7 @@
  */
 (function () {
   if (window.KMAPrint) return;
-  var SHEET_CSS = "\n.sheet{position:relative;box-sizing:border-box;background:#fff;color:#000;overflow:hidden;\n  font-family:\"KMA Serif\",\"Noto Serif KR\",\"Noto Serif CJK KR\",serif;font-size:var(--pf,10pt);line-height:1.6;\n  letter-spacing:-.04em;word-break:keep-all;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}\n.sheet *{box-sizing:border-box}\n.sheet .hf{font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-weight:800;font-synthesis:none;letter-spacing:0;line-height:1}\n.sheet .pnum{font-family:\"KMA Serif\",\"Noto Serif KR\",\"Noto Serif CJK KR\",serif;font-weight:700;letter-spacing:0;line-height:1}\n.sh-hd{position:absolute;border-bottom:var(--rw) solid #000}\n.sh-hd .hf{position:absolute;left:0;right:0;bottom:var(--hb);text-align:center}\n.sh-hd .pnum{position:absolute;bottom:var(--pb)}\n.sh-hd.odd .pnum{right:0} .sh-hd.even .pnum{left:0}\n.sh-hd1{position:absolute;border-bottom:var(--rw) solid #000}\n.sh-hd1 .t-s{position:absolute;left:0;right:0;text-align:center;font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1}\n.sh-hd1 .pnum{position:absolute;right:0}\n.sh-hd1 .gyosi{position:absolute;left:0;display:flex;align-items:center;justify-content:center;border:var(--tw) solid #000;border-radius:999px;\n  font-family:\"KMA Serif\",\"Noto Serif KR\",\"Noto Serif CJK KR\",serif;font-weight:700;letter-spacing:0;line-height:1;white-space:nowrap}\n.sh-hd1 .gyosi b{font-family:\"KMA Serif\",\"Noto Serif KR\",\"Noto Serif CJK KR\",serif;margin:0 .18em}\n.sh-hd1 .hf{position:absolute;left:0;right:0;text-align:center}\n.sh-cols{position:absolute;display:flex}\n.sh-col{position:relative;flex:none;height:100%;overflow:hidden}\n.sh-rule{flex:none;width:0;border-left:var(--cw) solid #000;margin:0 auto}\n.sh-col > :first-child{margin-top:0!important}\n.sh-ft{position:absolute;border:var(--tw) solid #000;font-family:\"KMA Serif\",\"Noto Serif KR\",\"Noto Serif CJK KR\",serif;letter-spacing:0;line-height:1;\n  background:linear-gradient(to bottom right,transparent calc(50% - var(--tw)/2),#000 calc(50% - var(--tw)/2),#000 calc(50% + var(--tw)/2),transparent calc(50% + var(--tw)/2))}\n.sh-ft .a{position:absolute;left:.18em;top:.08em}\n.sh-ft .b{position:absolute;right:.18em;bottom:.06em}\n.gh{margin-top:2.2em;text-align:left;font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-weight:500;letter-spacing:-.02em}\n.gh .rg{margin-right:.25em;letter-spacing:0}\n.src{font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-size:.74em;color:#555;font-weight:400;letter-spacing:0}\n.gh + .pbox, .gh + .pimg{margin-top:.45em}\n.pbox{border:var(--tw) solid #000;padding:.3em .5em .35em}\n.pbox + .pbox{margin-top:0}\n.pbox > :first-child{margin-top:0!important}\n.pbox.ot{border-top:0}\n.pbox.ob{border-bottom:0}\n.kbk{position:relative;padding-left:2.25em}\n.kbk::before{content:\"\";position:absolute;left:1.55em;top:.3em;bottom:.3em;width:.35em;border:var(--tw) solid #000;border-right:0}\n.kbk.kbk-r{padding-left:0;padding-right:2.25em}\n.kbk.kbk-r::before{left:auto;right:1.55em;border-right:var(--tw) solid #000;border-left:0}\n.kbk.ot::before{top:0;border-top:0}\n.kbk.ob::before{bottom:0;border-bottom:0}\n.kbk-lab{position:absolute;left:0;top:50%;transform:translateY(-50%);line-height:1;letter-spacing:0;text-indent:0;white-space:nowrap}\n.kbk-r .kbk-lab{left:auto;right:0}\n.sheet .kbl{display:inline-block;border:var(--tw) solid #000;padding:0 .9em;margin:0 .2em;font-size:.88em;line-height:1.6;text-indent:0}\n.sheet .kbl.wide{display:block;text-align:center;margin:.4em 0;padding:.35em 0}\n.pp{text-align:justify;text-indent:.6em}\n.pp.cont{text-indent:0}\n.pp.sp{text-indent:0}\n.pp.pbrk{text-align-last:justify}\n.pp.ph{text-indent:0;font-weight:600}\n.poem{white-space:pre-wrap;text-indent:0;text-align:left}\n.pnote{font-size:.84em;line-height:1.5;text-indent:0;margin-top:.12em;padding-left:.8em}\n.pp + .pnote, .poem + .pnote{margin-top:.5em}\n.q{margin-top:2.4em}\n.pbox + .q, .pimg + .q, .pnote + .q{margin-top:1.9em}\n.qs{text-align:justify;padding-left:1.5em;text-indent:-1.5em}\n.qs .qn{font-family:\"KMA Serif\",\"Noto Serif KR\",\"Noto Serif CJK KR\",serif;font-weight:700;font-size:1.13em;display:inline-block;min-width:1.33em;padding-right:.22em;text-indent:0;letter-spacing:0}\n.qb{position:relative;border:var(--tw) solid #000;padding:.35em .55em .4em;margin:.6em 0 .35em}\n.qb.lab{margin-top:1.1em;padding-top:.75em}\n.qb.cont{border-top-style:dashed;margin-top:0;padding-top:.35em}\n.qb.pbrk{border-bottom-style:dashed;margin-bottom:0}\n.qbl{position:absolute;left:50%;top:0;transform:translate(-50%,-52%);background:#fff;padding:0 .45em;white-space:nowrap;letter-spacing:0;line-height:1.2}\n.qbt{white-space:pre-wrap;text-align:justify}.qbt .bi{display:inline-block;width:.6em}.qbt .bh{display:inline-block;width:100%;vertical-align:top;padding-left:1em;text-indent:-1em}.qbt .bh2{padding-left:1.45em;text-indent:-1.45em}.qbt .bh3{padding-left:1.9em;text-indent:-1.9em}.qb.par .qbt{white-space:normal}.qbt .pp.ni{text-indent:0}.qfree{margin:.35em 0 .1em;text-align:justify}\n.qc{display:grid;gap:0 1.2em;margin-top:.7em;padding-left:.3em}\n.qc > div{padding-left:1.25em;text-indent:-1.25em}\n.qna{margin-top:.35em;font-size:.88em;color:#444}\n.qt{display:grid;gap:0 .8em;margin-top:.7em;padding-left:.3em;text-align:center}\n.qt .qtn{text-align:left}\n.qt.tl{text-align:left}\n.q.part{margin-top:.25em}\n.pimg{position:relative;overflow:hidden;margin:.35em auto 0;break-inside:avoid;container-type:inline-size}\n.pimg .bxl{position:absolute;background:#000}\n.pimg.pbx{width:100%;padding:0 .5em;border-left:var(--tw) solid #000;border-right:var(--tw) solid #000}\n.pimg.pbx.bt{padding-top:.3em;border-top:var(--tw) solid #000}\n.pimg.pbx.bb{padding-bottom:.35em;border-bottom:var(--tw) solid #000}\n.pbx .pbi{position:relative;overflow:hidden}\n.pbx .pbi img{display:block}\n.pimg img{display:block;width:100%;height:auto}\n.pimg + .pimg{margin-top:0}\n.qs + .pimg{margin-top:.45em}\n.chk{position:absolute;left:0;right:0;bottom:0;border:var(--tw) solid #000;padding:.5em .7em;font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-size:.86em;line-height:1.5;letter-spacing:-.02em}\n.chk b{display:block;margin-bottom:.2em}\n.chk p{margin:0;padding-left:.9em;text-indent:-.9em}\n.sh-key{position:absolute;font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-size:9.5pt;line-height:1.35;letter-spacing:0}\n.sh-key h3{margin:0 0 3mm;font-size:13pt;text-align:center}\n.sh-key .kc{display:flex;gap:6mm;align-items:flex-start}\n.sh-key table{flex:1;border-collapse:collapse}\n.sh-key th,.sh-key td{border:.25mm solid #333;padding:1mm 1.5mm;text-align:center}\n.sh-key th{background:#eee;font-weight:700}\n.sh-key td.l{text-align:left;font-size:.88em}\n.sheet u.ul{text-decoration:underline;text-decoration-thickness:.2mm;text-underline-offset:.22em;text-decoration-skip-ink:none}\n.sheet .bx{border:.2mm solid #000;padding:0 .15em;margin:0 .05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}\n";
+  var SHEET_CSS = "\n.sheet{position:relative;box-sizing:border-box;background:#fff;color:#000;overflow:hidden;\n  font-family:\"KMA Serif\",\"Noto Serif KR\",\"Noto Serif CJK KR\",serif;font-size:var(--pf,10pt);line-height:1.6;\n  letter-spacing:-.04em;word-break:keep-all;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}\n.sheet *{box-sizing:border-box}\n.sheet .hf{font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-weight:800;font-synthesis:none;letter-spacing:0;line-height:1}\n.sheet .pnum{font-family:\"KMA Serif\",\"Noto Serif KR\",\"Noto Serif CJK KR\",serif;font-weight:700;letter-spacing:0;line-height:1}\n.sh-hd{position:absolute;border-bottom:var(--rw) solid #000}\n.sh-hd .hf{position:absolute;left:0;right:0;bottom:var(--hb);text-align:center}\n.sh-hd .pnum{position:absolute;bottom:var(--pb)}\n.sh-hd.odd .pnum{right:0} .sh-hd.even .pnum{left:0}\n.sh-hd1{position:absolute;border-bottom:var(--rw) solid #000}\n.sh-hd1 .t-s{position:absolute;left:0;right:0;text-align:center;font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1}\n.sh-hd1 .pnum{position:absolute;right:0}\n.sh-hd1 .gyosi{position:absolute;left:0;display:flex;align-items:center;justify-content:center;border:var(--tw) solid #000;border-radius:999px;\n  font-family:\"KMA Serif\",\"Noto Serif KR\",\"Noto Serif CJK KR\",serif;font-weight:700;letter-spacing:0;line-height:1;white-space:nowrap}\n.sh-hd1 .gyosi b{font-family:\"KMA Serif\",\"Noto Serif KR\",\"Noto Serif CJK KR\",serif;margin:0 .18em}\n.sh-hd1 .hf{position:absolute;left:0;right:0;text-align:center}\n.sh-cols{position:absolute;display:flex}\n.sh-col{position:relative;flex:none;height:100%;overflow:hidden}\n.sh-rule{flex:none;width:0;border-left:var(--cw) solid #000;margin:0 auto}\n.sh-col > :first-child{margin-top:0!important}\n.sh-ft{position:absolute;border:var(--tw) solid #000;font-family:\"KMA Serif\",\"Noto Serif KR\",\"Noto Serif CJK KR\",serif;letter-spacing:0;line-height:1;\n  background:linear-gradient(to bottom right,transparent calc(50% - var(--tw)/2),#000 calc(50% - var(--tw)/2),#000 calc(50% + var(--tw)/2),transparent calc(50% + var(--tw)/2))}\n.sh-ft .a{position:absolute;left:.18em;top:.08em}\n.sh-ft .b{position:absolute;right:.18em;bottom:.06em}\n.gh{margin-top:2.2em;text-align:left;font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-weight:500;letter-spacing:-.02em}\n.gh .rg{margin-right:.25em;letter-spacing:0}\n.src{font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-size:.74em;color:#555;font-weight:400;letter-spacing:0}\n.gh + .pbox, .gh + .pimg{margin-top:.45em}\n.pbox{border:var(--tw) solid #000;padding:.3em .5em .35em}\n.pbox + .pbox{margin-top:0}\n.pbox > :first-child{margin-top:0!important}\n.pbox.ot{border-top:0}\n.pbox.ob{border-bottom:0}\n.kbk{position:relative;padding-left:2.25em}\n.kbk::before{content:\"\";position:absolute;left:1.55em;top:.3em;bottom:.3em;width:.35em;border:var(--tw) solid #000;border-right:0}\n.kbk.kbk-r{padding-left:0;padding-right:2.25em}\n.kbk.kbk-r::before{left:auto;right:1.55em;border-right:var(--tw) solid #000;border-left:0}\n.kbk.ot::before{top:0;border-top:0}\n.kbk.ob::before{bottom:0;border-bottom:0}\n.kbk-lab{position:absolute;left:0;top:50%;transform:translateY(-50%);line-height:1;letter-spacing:0;text-indent:0;white-space:nowrap}\n.kbk-r .kbk-lab{left:auto;right:0}\n.sheet .kbl{display:inline-block;border:var(--tw) solid #000;padding:0 .9em;margin:0 .2em;font-size:.88em;line-height:1.6;text-indent:0}\n.sheet .kbl.wide{display:block;text-align:center;margin:.4em 0;padding:.35em 0}\n.pp{text-align:justify;text-indent:.6em}\n.pp.cont{text-indent:0}\n.pp.sp{text-indent:0}\n.pp.pbrk{text-align-last:justify}\n.pp.ph{text-indent:0;font-weight:600}\n.poem{white-space:pre-wrap;text-indent:0;text-align:left}\n.pnote{font-size:.84em;line-height:1.5;text-indent:0;margin-top:.12em;padding-left:.8em}\n.pp + .pnote, .poem + .pnote{margin-top:.5em}\n.q{margin-top:2.4em}\n.pbox + .q, .pimg + .q, .pnote + .q{margin-top:1.9em}\n.qs{text-align:justify;padding-left:1.5em;text-indent:-1.5em}\n.qs .qn{font-family:\"KMA Serif\",\"Noto Serif KR\",\"Noto Serif CJK KR\",serif;font-weight:700;font-size:1.13em;display:inline-block;min-width:1.33em;padding-right:.22em;text-indent:0;letter-spacing:0}\n.qb{position:relative;border:var(--tw) solid #000;padding:.35em .55em .4em;margin:.6em 0 .35em}\n.qb.lab{margin-top:1.1em;padding-top:.75em}\n.qb.cont{border-top-style:dashed;margin-top:0;padding-top:.35em}\n.qb.pbrk{border-bottom-style:dashed;margin-bottom:0}\n.qbl{position:absolute;left:50%;top:0;transform:translate(-50%,-52%);background:#fff;padding:0 .45em;white-space:nowrap;letter-spacing:0;line-height:1.2}\n.qbt{white-space:pre-wrap;text-align:justify}.qbt .bi{display:inline-block;width:.6em}.qbt .bh{display:inline-block;width:100%;vertical-align:top;padding-left:1em;text-indent:-1em}.qbt .bh2{padding-left:1.45em;text-indent:-1.45em}.qbt .bh3{padding-left:1.9em;text-indent:-1.9em}.qb.par .qbt{white-space:normal}.qbt .pp.ni{text-indent:0}.qfree{margin:.35em 0 .1em;text-align:justify}\n.qc{display:grid;gap:0 1.2em;margin-top:.7em;padding-left:.3em}\n.qc > div{padding-left:1.25em;text-indent:-1.25em}\n.qna{margin-top:.35em;font-size:.88em;color:#444}\n.qt{display:grid;gap:0 .8em;margin-top:.7em;padding-left:.3em;text-align:center}\n.qt .qtn{text-align:left}\n.qt.tl{text-align:left}\n.q.part{margin-top:.25em}\n.pimg{position:relative;overflow:hidden;margin:.35em auto 0;break-inside:avoid;container-type:inline-size}\n.pimg .bxl{position:absolute;background:#000}\n.pimg.pbx{width:100%;padding:0 .5em;border-left:var(--tw) solid #000;border-right:var(--tw) solid #000}\n.pimg.pbx.bt{padding-top:.3em;border-top:var(--tw) solid #000}\n.pimg.pbx.bb{padding-bottom:.35em;border-bottom:var(--tw) solid #000}\n.pbx .pbi{position:relative;overflow:hidden}\n.pbx .pbi img{display:block}\n.pimg img{display:block;width:100%;height:auto}\n.pimg + .pimg{margin-top:0}\n.qs + .pimg{margin-top:.45em}\n.chk{position:absolute;left:0;right:0;bottom:0;border:var(--tw) solid #000;padding:.5em .7em;font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-size:.86em;line-height:1.5;letter-spacing:-.02em}\n.chk b{display:block;margin-bottom:.2em}\n.chk p{margin:0;padding-left:.9em;text-indent:-.9em}\n.sh-key{position:absolute;font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-size:9.5pt;line-height:1.35;letter-spacing:0}\n.sh-key h3{margin:0 0 3mm;font-size:13pt;text-align:center}\n.sh-key .kc{display:flex;gap:6mm;align-items:flex-start}\n.sh-key table{flex:1;border-collapse:collapse}\n.sh-key th,.sh-key td{border:.25mm solid #333;padding:1mm 1.5mm;text-align:center}\n.sh-key th{background:#eee;font-weight:700}\n.sh-key td.l{text-align:left;font-size:.88em}\n.sheet u.ul{text-decoration:underline;text-decoration-thickness:.2mm;text-underline-offset:.22em;text-decoration-skip-ink:none}\n.sheet .bx{border:.2mm solid #000;padding:0 .15em;margin:0 .05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}.bx.bk{display:inline-block;white-space:nowrap;text-indent:0;line-height:1.4}\n";
   var CIR = "①②③④⑤", PXMM = 96 / 25.4;
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   /* v125: 수능 글의 밑줄·글자 상자 — account.js의 KMA.em(없으면 표시 글자만 뺀다) */
@@ -20,8 +20,9 @@
   function el(html) { var t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
   function mm(v) { return (Math.round(v * 100) / 100) + "mm"; }
   var EXTRA = [
+    ".xb{margin:.35em 0}.xb>.pp.ni{text-indent:0}.sheet .gmx-tb{line-height:1.45}.sheet .gmx-tb td{border-color:#000;border-width:var(--tw)}.sheet .gmx-tb.nb td{border-width:0}.pp.gmx-ar{text-align:right}.pp.gmx-ac{text-align:center}.pp.gmx-ah{font-weight:700}.sheet .gmx-rl{text-indent:0}.xu .qb{margin:.5em 0}.xu .qb.lab{margin-top:1.1em}",   /* v186 */
     ".sheet{text-justify:inter-word}",   /* v147: 양쪽 맞춤에서 한자 앞뒤가 벌어지지 않게 */
-    ".sheet img.inl{display:inline!important;width:auto!important;max-width:none!important;height:.92em!important;vertical-align:-.1em;margin:0 .06em;border:0!important;box-shadow:none!important;background:none!important}.sheet .gt{font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-weight:500}.sheet b.bd{font-weight:700}.sheet u.ul{text-decoration:underline;text-decoration-thickness:.2mm;text-underline-offset:.22em;text-decoration-skip-ink:none}.sheet .bx{border:.2mm solid #000;padding:0 .15em;margin:0 .05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}",   /* v125: 밑줄·글자 상자 */
+    ".sheet img.inl{display:inline!important;width:auto!important;max-width:none!important;height:.92em!important;vertical-align:-.1em;margin:0 .06em;border:0!important;box-shadow:none!important;background:none!important}.sheet .gt{font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-weight:500}.sheet b.bd{font-weight:700}.sheet u.ul{text-decoration:underline;text-decoration-thickness:.2mm;text-underline-offset:.22em;text-decoration-skip-ink:none}.sheet .bx{border:.2mm solid #000;padding:0 .15em;margin:0 .05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}.bx.bk{display:inline-block;white-space:nowrap;text-indent:0;line-height:1.4}",   /* v125: 밑줄·글자 상자 */
     '@font-face{font-family:"OldHangulSerif";font-weight:400;font-display:swap;src:url(/suneung-korean/fonts/oh-nanum.woff) format("woff");unicode-range:U+1100-11FF,U+A960-A97F,U+D7B0-D7FF,U+302E-302F,U+3165-318E}',
     '@font-face{font-family:"OldHangulSans";font-weight:400;font-display:swap;src:url(/suneung-korean/fonts/oh-sans.woff) format("woff");unicode-range:U+1100-11FF,U+A960-A97F,U+D7B0-D7FF,U+302E-302F,U+3165-318E}',
     ".kp-root{position:fixed;inset:0;z-index:200;background:#8a8f98;overflow:auto;-webkit-overflow-scrolling:touch}",
@@ -55,7 +56,8 @@
   /* ---------- 자료 불러오기 ---------- */
   var IMG = {}, GMQ = {}, CUT = {}, GMT = "/advanced-korean/gm/t/", TXB = "/advanced-korean/tx/";
   /* v147: PSAT 문항 열쇠 adv:psat:PS2025A-07 → {회차, 번호, 묶음(지문 그림 이름의 19-20)} */
-  function txOf(it) { var m = /^adv:(psat|leet):((?:PS|LEET)\d{4}[A-Z])-(\d+)$/.exec(it && it.k || ""); if (!m) return null; var p = it.p && it.p.imgs && it.p.imgs[0], s = p && /-p(\d+-\d+)\.webp/.exec(p.s || ""); return { kind: m[1], e: m[2], n: +m[3], set: s ? s[1] : "" }; }
+  function txOf(it) { var m = /^adv:(psat|leet):((?:PS|LEET)\d{4}[A-Z])-(\d+)$/.exec(it && it.k || ""); if (!m && /^adv:im:/.test(it && it.k || "")) { m = /\/pic\/im\/(IM2010O)-q(\d+)\.webp/.exec(it.q && it.q[0] && it.q[0].s || ""); if (m) m = [0, "im", m[1], m[2]]; }   /* v186: 임용은 객관식 회차(2010)만 글자로 — 서술형 회차는 원본 그림 그대로 */
+    if (!m) return null; var p = it.p && it.p.imgs && it.p.imgs[0], s = p && /-p(\d+-\d+)\.webp/.exec(p.s || ""); return { kind: m[1], e: m[2], n: +m[3], set: s ? s[1] : "" }; }
   /* v175: 쪽 그림의 한 부분(c = [x0, y0, x1, y1], 단위는 w·h = 쪽 크기 pt — 학력평가 지문·자료) — 잘라 새 그림으로. 크기: 원본 시험지 한 단(쪽 너비의 0.44쯤)이 과제 시험지 한 단(약 88mm)과 같게 */
   function loadPic(p) {
     if (!p.c) return loadImg(p.s);
@@ -243,7 +245,7 @@
     return '<span class="qn gmn advn" style="right:' + ((1 - b.x1 / r.w) * 100).toFixed(2) + "%;top:calc(100cqw * " + ((b.t0 - 1) / r.w).toFixed(5) + ");min-width:" + ((b.x1 - b.x0 + 2) / r.w * 100).toFixed(2) + "%;font-size:calc(100cqw * " + (hm * 1.25).toFixed(4) + ');text-align:right">' + n + ".</span>";
   }
   function wholeImg(o, mmPerPx) { var wmm = Math.round(o.w * mmPerPx * 10) / 10; return '<div class="pimg qfg" style="width:min(100%,' + wmm + "mm);aspect-ratio:" + o.w + "/" + o.h + '"><img src="' + esc(o.src) + '" alt=""></div>'; }
-  function choiceCols(ch, g) { if (ch.some(function (c) { return /\n/.test(c); })) return 1; var cpl = (g.colW - 2) / (g.pt * 0.3528 * 1.02), mx = Math.max.apply(null, ch.map(function (c) { return Array.from(c).length; })); if (mx + 2.2 <= cpl / 5) return 5; if (mx + 2.2 <= cpl / 2) return 2; return 1; }
+  function choiceCols(ch, g) { if (ch.some(function (c) { return /\n|⟦[r{]/.test(c); })) return 1; var cpl = (g.colW - 2) / (g.pt * 0.3528 * 1.02), mx = Math.max.apply(null, ch.map(function (c) { return Array.from(c).length; })); if (mx + 2.2 <= cpl / 5) return 5; if (mx + 2.2 <= cpl / 2) return 2; return 1; }
   function rangeLabel(ns) { ns = ns.slice().sort(function (a, b) { return a - b; }); if (ns.length < 2) return String(ns[0]); return ns[ns.length - 1] - ns[0] === ns.length - 1 ? ns[0] + "~" + ns[ns.length - 1] : ns.join(", "); }
   /* v150: <보기> 줄 표시 — 줄글 문단은 첫 줄 들여쓰기(\uE004), 목록 줄(◦·ㄱ.·(가) 등)은 둘째 줄부터 글머리 뒤에 맞춤(\uE005~7) — 3단계 인쇄와 같은 규칙 */
   function bogiMark(body) { return String(body).split("\n").map(function (x) { var p = x.replace(/[\uFDD0-\uFDD7]/g, "").trim(); if (p.length < 30) return x;
@@ -262,6 +264,28 @@
   var NOIND = /^([가-힣A-Za-z]{1,6}(?: [가-힣]{1,4}){0,2}\s*[:：]|[ㄱ-ㅎ]\s*[.．]|[○◦•∙·▪■□◇◆※\-–—]|\([가-하A-Z0-9]\)|[가-하]\s*[.．]|\d+\s*[.．)]|[①-⑳㉠-㉭<〈「\[])/;
   function isPoem(t) { var L = t.split("\n").filter(function (x) { return x.trim(); }); if (L.length < 6) return false; var s = 0; L.forEach(function (x) { s += x.length; }); return s / L.length < 26; }
 
+  /* v186: 표·그림·옆 꺾쇠가 든 문항·지문(x) — 화면과 같은 gmtext.js 의 rb 로 그린다. gmtext.js 를 못 받았으면 원본 그림으로 */
+  function hasX(t) { return !!(t && t.x && window.GMText && GMText.rb); }
+  function xq(tq, T) { var x = tq.x; return { ask: x.ask, ch: x.ch, chh: x.chh, xb: x.b, xT: T }; }
+  /* 글 덩이를 낱말로: 수식 표시(⟦ ⟧) 안의 빈칸은 나누지 않는다 */
+  function xTok(s) { return String(s).trim().replace(/⟦[^⟦⟧]*⟧/g, function (m) { return m.replace(/ /g, " "); }).split(" "); }
+  /* 나뉜 뒤쪽 조각에도 앞에서 열린 밑줄·상자·굵게·고딕을 이어 준다 */
+  function xOpen(s) { var o = ""; [[0xFDD0, 0xFDD1], [0xFDD2, 0xFDD3], [0xFDD4, 0xFDD5], [0xFDD6, 0xFDD7]].forEach(function (k) { var a = String.fromCharCode(k[0]); if (s.lastIndexOf(a) > s.lastIndexOf(String.fromCharCode(k[1]))) o += a; }); return o; }
+  function xPas(B, L, T, gk, brk) {
+    L.forEach(function (b) {
+      if (typeof b === "string") b = { t: "p", s: b };
+      if (b.t === "brk") { xPas(B, b.b, T, gk, { side: b.d, l: b.l, id: gk + "#x" + B.length }); return; }
+      if (b.t === "poem") { var P = b.s.split("\n"); B.push({ t: "text", tok: P, box: gk, brk: brk, make: function (i, j) { return '<div class="poem">' + GMText.mth(xOpen(P.slice(0, i).join("\n")) + P.slice(i, j).join("\n")) + (P[j - 1] === "" ? "<br>" : "") + "</div>"; } }); return; }
+      if (b.t === "p") {
+        var p = b.s.replace(/[﷐-﷗]/g, "").trim(), head = !b.a && (/^\((가|나|다|라|마)\)$|^\[[A-Z]\]$|^<[^>]+>$|^\[(앞부분|중략|뒷부분)/.test(p) || p.length < 8), ni = b.a || /^[*＊※]/.test(p) || SPKL.test(p), tok = xTok(b.s);
+        B.push({ t: "text", tok: tok, box: gk, brk: brk, make: function (i, j, cont, more) { return '<div class="pp' + (head || b.a === "h" ? " ph" : "") + (ni ? " sp" : "") + (b.a ? " gmx-a" + b.a : "") + (cont && i ? " cont" : "") + (more && !b.a ? " pbrk" : "") + '">' + GMText.mth(xOpen(tok.slice(0, i).join(" ")) + tok.slice(i, j).join(" ")) + "</div>"; } });
+        return;
+      }
+      /* 표·상자·그림: 쪼개지 않는다 */
+      B.push({ t: "text", tok: [JSON.stringify(b).replace(/[<>&]/g, " ")], box: gk, brk: brk, make: function () { return '<div class="xu">' + GMText.rb(T, [b], 1) + "</div>"; } });
+    });
+  }
+
   function build(A, g) {
     var items = A.items || [], P = [], B = [];
     /* 같은 지문 묶음: 열쇠 = 글 지문(pk 또는 지문 글) · 그림 지문(첫 그림 주소) · 공무원(회차+지문 차례) */
@@ -271,13 +295,15 @@
       if (it.txt && it.txt.pk) o.key = "t|" + it.txt.pk;
       /* v147: PSAT 글자 자료 — 문항·지문을 글자로(없는 것은 그 자료의 그림, 그것도 없으면 사이트 원본 그림) */
       var tx = txOf(it), TT = tx && A._txt && A._txt[tx.kind + ":" + tx.e], tq = TT && TT.q && TT.q[String(tx.n)], tp = TT && tx.set && TT.p && TT.p[tx.set], tsc = TT && TT.pt ? g.pt / TT.pt : 1;
-      if (tp && (tp.pas || tp.img)) {
+      if (tp && (tp.pas || tp.img || hasX(tp))) {
         o.key = "x|" + tx.e + "|" + tx.set;
-        if (tp.pas) o.gpas = tp.pas;
+        if (hasX(tp)) { o.xpas = tp.x; o.xT = TT; }   /* v186 */
+        else if (tp.pas) o.gpas = tp.pas;
         else need.push(loadImg(TXB + tx.kind + "/i/" + tp.img[0]).then(function (r) { r.dpi = TT.dpi / tsc; o.pimgs.push(r); }));
       }
       else if (it.p && it.p.imgs && it.p.imgs.length) { o.key = "p|" + it.p.imgs[0].s + (it.p.imgs[0].c ? "#" + it.p.imgs[0].c.join(",") : ""); it.p.imgs.forEach(function (p, i) { need.push(loadPic(p).then(function (r) { o.pimgs[i] = r; })); }); }
-      if (tq && tq.ask) { o.gt = tq; if (tq.fig) need.push(loadImg(TXB + tx.kind + "/i/" + tq.fig[0]).then(function (r) { r.mmpp = 25.4 / TT.dpi * tsc; o.qimgs[0] = r; })); }
+      if (hasX(tq)) o.gt = xq(tq, TT);   /* v186 */
+      else if (tq && tq.ask) { o.gt = tq; if (tq.fig) need.push(loadImg(TXB + tx.kind + "/i/" + tq.fig[0]).then(function (r) { r.mmpp = 25.4 / TT.dpi * tsc; o.qimgs[0] = r; })); }
       else if (tq && tq.img) need.push(loadImg(TXB + tx.kind + "/i/" + tq.img[0]).then(function (r) { r.mmpp = 25.4 / TT.dpi * tsc; r.nx = tq.nx; o.gimg = r; }));
       else (it.q || []).forEach(function (p, i) { need.push(loadPic(p).then(function (r) { o.qimgs[i] = r; })); });
       if (it.gm) need.push(gmQ(it.gm.e).then(function (d) {
@@ -287,8 +313,10 @@
         var q = d.q.filter(function (x) { return x.n === it.gm.n; })[0], jobs = [];
         (d.p || []).forEach(function (p, i) { if (p.rng[0] <= it.gm.n && it.gm.n <= p.rng[1]) { o.key = "g|" + it.gm.e + "|" + i;
           var tp = T && T.p && T.p[String(i)];
+          if (hasX(tp)) { o.xpas = tp.x; o.xT = T; return; }   /* v186 */
           if (tp && tp.pas) { o.gpas = tp.pas; return; }
           jobs.push(Promise.all([loadImg(p.img), gmHd()]).then(function (v) { var r = v[0], H = v[1][it.gm.e]; r.dpi = 150 / (T ? sc : 1); if (H && H[i]) r.hd = H[i]; o.pimgs.push(r); })); } });
+        if (hasX(tq)) { o.gt = xq(tq, T); return Promise.all(jobs); }   /* v186 */
         if (tq && tq.ask) {
           o.gt = tq;
           if (tq.fig) jobs.push(loadImg(GMT + "i/" + tq.fig[0]).then(function (r) { r.mmpp = 25.4 / T.dpi * sc; o.qimgs[0] = r; }));
@@ -311,14 +339,15 @@
       P.forEach(function (o) { if (o.key) (groups[o.key] = groups[o.key] || []).push(o.n); });
       P.forEach(function (o) {
         var it = o.it, t = it.txt || o.gt, pas = t && t.pas ? String(t.pas) : (o.gpas || ""), gk = o.key || (pas ? "x|" + o.n : "");
-        var hasPas = (pas || o.pimgs.length) && !(gk && shown[gk]);
+        var hasPas = (pas || o.xpas || o.pimgs.length) && !(gk && shown[gk]);
         if (hasPas) {
           if (gk) shown[gk] = 1;
           var ns = groups[o.key] || [o.n];
           B.push({ t: "head", html: '<div class="gh"><span class="rg">[' + (ns.length > 1 || o.key ? rangeLabel(ns) : o.n) + "]</span>" + esc(instText(it.txt && it.txt.pk, ns)) + "</div>" });
           o.pimgs.forEach(function (r) { if (!r.ok) return; if (g.sn && /^adv:(leet|im):/.test(it.k || "") && r.hd == null) r.hd = headCut(r);   /* v147: 원본 지문 그림 맨 위의 머리말 줄은 떼고 시험지 머리말로 */
             B.push(imgBlock(r, "pfg", r.dpi ? 25.4 / r.dpi : 0.127, g)); });
-          if (pas) {
+          if (o.xpas) xPas(B, o.xpas, o.xT, gk, null);   /* v186 */
+          else if (pas) {
             /* v149: 수능 지문의 꺾쇠([A]) — 자리 파일(ASG_SN_MARK.b)로 범위를 찾아 묶인 문단 옆에 꺾음선(수능 문제지처럼) */
             var M = window.ASG_SN_MARK, pk = it.txt && it.txt.pk, brs = M && M.b && pk ? M.b[pk] : null, bid = 0;
             if (window.KMA && KMA.speakers) pas = KMA.speakers(pas);   /* v177: 대화 지문은 화자마다 줄을 바꾼다 */
@@ -362,7 +391,9 @@
         /* 문항: 통째로 한 단에 */
         var h = "";
         if (t && t.ask) {
-          h += '<div class="qs"><span class="qn">' + o.n + ".</span>" + em(t.ask) + "</div>";
+          var te = t.xT ? GMText.mth : em;   /* v186 */
+          h += '<div class="qs"><span class="qn">' + o.n + ".</span>" + te(t.ask) + "</div>";
+          if (t.xb) h += '<div class="xb">' + GMText.rb(t.xT, t.xb, 1) + "</div>";
           o.qimgs.forEach(function (r) { if (r && r.ok) h += wholeImg(r, r.mmpp || 0.127); });
           (Array.isArray(t.body) ? t.body : (t.body ? [t.body] : [])).forEach(function (tb) {   /* v144: 상자가 여럿이면 차례로 */
             var m = /^<\s*([^<>]{1,24}?)\s*>\s*/.exec(String(tb).replace(/[\uFDD0-\uFDD7]/g, "")), raw = String(tb), lab = m ? m[1].replace(/\s+/g, "") : "", body = raw;
@@ -379,10 +410,10 @@
           if (it.nc && ch.length === it.nc && ch.some(function (c) { return /\t/.test(c); })) {   /* v145: 표처럼 칸을 나눈 선택지(머리 줄 ㉠ ㉡ …) */
             var tk = ch[0].split("\t").length;
             var tl = ch.some(function (c) { return c.split("\t").some(function (x) { return x.replace(/[\uFDD0-\uFDD7]/g, "").length > 10; }); });   /* 긴 칸(문장)은 왼쪽 맞춤 */
-            h += '<div class="qt' + (tl ? " tl" : "") + '" style="grid-template-columns:1.6em repeat(' + tk + ',minmax(0,1fr))">' + (t.chh && t.chh.length === tk ? "<div></div>" + t.chh.map(function (x) { return '<div class="qth">' + em(x) + "</div>"; }).join("") : "") +
-              ch.map(function (c, i) { return "<div class=\"qtn\">" + CIR[i] + "</div>" + c.split("\t").map(function (x) { return "<div>" + em(x) + "</div>"; }).join(""); }).join("") + "</div>";
+            h += '<div class="qt' + (tl ? " tl" : "") + '" style="grid-template-columns:1.6em repeat(' + tk + ',minmax(0,1fr))">' + (t.chh && t.chh.length === tk ? "<div></div>" + t.chh.map(function (x) { return '<div class="qth">' + te(x) + "</div>"; }).join("") : "") +
+              ch.map(function (c, i) { return "<div class=\"qtn\">" + CIR[i] + "</div>" + c.split("\t").map(function (x) { return "<div>" + te(x) + "</div>"; }).join(""); }).join("") + "</div>";
           }
-          else if (it.nc && ch.length === it.nc) h += '<div class="qc" style="grid-template-columns:repeat(' + choiceCols(ch, g) + ',minmax(0,1fr))">' + ch.map(function (c, i) { return "<div>" + CIR[i] + " " + em(c).replace(/\n/g, "<br>") + "</div>"; }).join("") + "</div>";
+          else if (it.nc && ch.length === it.nc) h += '<div class="qc" style="grid-template-columns:repeat(' + choiceCols(ch, g) + ',minmax(0,1fr))">' + ch.map(function (c, i) { return "<div>" + CIR[i] + " " + te(c).replace(/\n/g, "<br>") + "</div>"; }).join("") + "</div>";
           else if (!it.nc) h += '<div class="wr"></div>';
         } else if (o.gimg && o.gimg.ok) {
           /* v144: 글자로 옮기지 못한 공무원 문항 — 원래 번호를 지운 그림 위에 시험지 번호를 얹는다 */
@@ -429,7 +460,7 @@
       var w = f;
       if (brk) {
         w = f.lastElementChild;
-        if (!(w && w.classList.contains("kbk") && w.dataset.b === brk.id)) { var wasB = [].some.call(area.querySelectorAll(".kbk"), function (x) { return x.dataset.b === brk.id; }); w = el('<div class="kbk kbk-' + (brk.side === "R" ? "r" : "l") + (wasB ? " ot" : "") + '"><span class="kbk-lab">' + (/^[㉠-㉮]$/.test(brk.l) ? brk.l : "[" + brk.l + "]") + "</span></div>"); w.dataset.b = brk.id; f.appendChild(w); }
+        if (!(w && w.classList.contains("kbk") && w.dataset.b === brk.id)) { var wasB = [].some.call(area.querySelectorAll(".kbk"), function (x) { return x.dataset.b === brk.id; }); w = el('<div class="kbk kbk-' + (brk.side === "R" ? "r" : "l") + (wasB ? " ot" : "") + '"><span class="kbk-lab">' + (/^[㉠-㉮ⓐ-ⓩ]$|^[\[(]/.test(brk.l) ? esc(brk.l) : "[" + brk.l + "]") + "</span></div>"); w.dataset.b = brk.id; f.appendChild(w); }
       }
       w.appendChild(node);
       return function () { w.removeChild(node); if (w !== f && w.children.length <= 1) w.remove(); if (!f.children.length) f.remove(); };
@@ -504,20 +535,24 @@
     (A.items || []).forEach(function (it) { var t = txOf(it); if (t && !seenT[t.kind + ":" + t.e]) { seenT[t.kind + ":" + t.e] = 1; txs.push(t); } });
     if (txs.length && !A._txt && !A._gmOff) {
       A._txt = {};
-      Promise.all(txs.map(function (t) { return fetch(TXB + t.kind + "/" + t.e + ".json?v=148").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { A._txt[t.kind + ":" + t.e] = d; }, function () {}); })).then(function () { open(A, opt); });
+      Promise.all(txs.map(function (t) { return fetch(TXB + t.kind + "/" + t.e + ".json?v=186").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { try { Object.defineProperty(d, "_b", { value: TXB + t.kind + "/" }); } catch (x) {} A._txt[t.kind + ":" + t.e] = d; }, function () {}); })).then(function () { open(A, opt); });
       return;
     }
     if (gms.length && !A._gmt && !A._gmOff) {
       A._gmt = {};
-      Promise.all(gms.map(function (e) { return fetch(GMT + e + ".json?v=152").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { A._gmt[e] = d; }, function () {}); })).then(function () { open(A, opt); });
+      Promise.all(gms.map(function (e) { return fetch(GMT + e + ".json?v=186").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { A._gmt[e] = d; }, function () {}); })).then(function () { open(A, opt); });
       return;
+    }
+    /* v186: 표·그림이 든 문항이 있으면 gmtext.js 를 먼저(예전 것이 떠 있으면 새로) 받는다 */
+    if ((gms.length || txs.length) && !A._gmOff && !(window.GMText && GMText.rb) && !A._gmj) {
+      A._gmj = 1; var gs = document.createElement("script"); gs.src = "/suneung-korean/js/gmtext.js?v=186"; gs.onload = gs.onerror = function () { open(A, opt); }; document.head.appendChild(gs); return;
     }
     opt = opt || {}; close();
     if (!document.getElementById("kp-css")) { var st = document.createElement("style"); st.id = "kp-css"; st.textContent = SHEET_CSS + "\n" + EXTRA; document.head.appendChild(st); }
     /* v145: 글꼴은 하나 — KMA Serif(본명조)·KMA Sans(본고딕), 사이트에 올린 글꼴 파일. 컴퓨터마다 다른 글꼴로 찍히지 않게 */
-    if (!document.getElementById("kma-font")) { var lk = document.createElement("link"); lk.id = "kma-font"; lk.rel = "stylesheet"; lk.href = "/suneung-korean/fonts/kma/kma.css?v=150"; document.head.appendChild(lk); }
+    if (!document.getElementById("kma-font")) { var lk = document.createElement("link"); lk.id = "kma-font"; lk.rel = "stylesheet"; lk.href = "/suneung-korean/fonts/kma/kma.css?v=186"; document.head.appendChild(lk); }
     var items = A.items || [], sn = items.length > 0 && items.every(function (it) { var advImg = /^adv:(leet|im):/.test(it.k || "") && (it.q || []).length; if (advImg && !txOf(it)) return true;   /* v147: 글자 자료가 없는 LEET·임용 문항도 수능 양식에 그림으로(번호는 새로) */
-      var tx = txOf(it); if (tx) { var TT = A._txt && A._txt[tx.kind + ":" + tx.e], tq = TT && TT.q && TT.q[String(tx.n)]; return !!(tq && (tq.ask || tq.img)) || !!advImg; } if (it.gm) { var T = A._gmt && A._gmt[it.gm.e], q = T && T.q && T.q[String(it.gm.n)]; return !!(q && (q.ask || q.img)); } return /^sn:/.test(it.k) && it.txt && it.txt.ask; }), g = geom(sn), key = opt.key || null;
+      var tx = txOf(it); if (tx) { var TT = A._txt && A._txt[tx.kind + ":" + tx.e], tq = TT && TT.q && TT.q[String(tx.n)]; return !!(tq && (tq.ask || tq.img || hasX(tq))) || !!advImg; } if (it.gm) { var T = A._gmt && A._gmt[it.gm.e], q = T && T.q && T.q[String(it.gm.n)]; return !!(q && (q.ask || q.img || hasX(q))); } return /^sn:/.test(it.k) && it.txt && it.txt.ask; }), g = geom(sn), key = opt.key || null;
     var info = items.length + "문항" + (A.mode === "exam" && A.min ? " · 모의고사 " + A.min + "분" : "") + (A.due ? " · 마감 " + A.due : "");
     root = document.createElement("div"); root.className = "kma kp-root"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "인쇄 미리 보기");
     root.innerHTML = '<div class="kp-bar"><span><b>' + esc(A.title) + "</b> <small id=\"kpInfo\">" + esc(info) + '</small></span>' +
