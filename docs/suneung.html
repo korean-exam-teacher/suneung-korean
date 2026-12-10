@@ -35,7 +35,7 @@
 @media (max-width:480px){.crumb{gap:6px}.logo .crumb a{font-size:13.5px}.logo .crumb a.here{font-size:18px}}
 </style>
 <style>/* v140: 글줄은 어절 단위로 나뉜다 */html{word-break:keep-all;overflow-wrap:break-word}</style>
-<link rel="stylesheet" href="/suneung-korean/fonts/kma/kma.css?v=150">
+<link rel="stylesheet" href="/suneung-korean/fonts/kma/kma.css?v=186">
 <style>/* v141: 원본 문제지의 굵은 글씨·고딕 */b.bd{font-weight:700}.gt{font-family:"KMA Sans","OldHangulSans","Pretendard Variable","Pretendard","Noto Sans KR","Noto Sans TC","Noto Sans CJK KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:500;letter-spacing:-.01em}.gt b.bd{font-weight:700}.sheet .gt{font-family:"OldHangulSans","Noto Sans KR","Noto Sans TC","Noto Sans CJK KR","Malgun Gothic",sans-serif;font-weight:500}.sheet .gt b.bd{font-weight:700}</style><style>/* v142 */img.inl{display:inline!important;width:auto!important;max-width:none!important;height:.92em!important;vertical-align:-.1em;margin:0 .06em;border:0!important;box-shadow:none!important;background:none!important}</style></head>
 <body>
 <style>
@@ -3362,7 +3362,7 @@ async function bkStandaloneHtml(){
   const title = basket.title.trim() || '담은 문제 모음';
   const ohCss = await bkOldHangulCss(clone);
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)} — 국어 영역</title>
-<link rel="stylesheet" href="${new URL('/suneung-korean/fonts/kma/kma.css?v=150', location.href).href}">
+<link rel="stylesheet" href="${new URL('/suneung-korean/fonts/kma/kma.css?v=186', location.href).href}">
 <style>${ohCss}${SHEET_CSS}
 ${bkPageCss()}
 html,body{margin:0;padding:0}html{text-justify:inter-word}
