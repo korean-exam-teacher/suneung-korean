@@ -535,17 +535,17 @@
     (A.items || []).forEach(function (it) { var t = txOf(it); if (t && !seenT[t.kind + ":" + t.e]) { seenT[t.kind + ":" + t.e] = 1; txs.push(t); } });
     if (txs.length && !A._txt && !A._gmOff) {
       A._txt = {};
-      Promise.all(txs.map(function (t) { return fetch(TXB + t.kind + "/" + t.e + ".json?v=186").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { try { Object.defineProperty(d, "_b", { value: TXB + t.kind + "/" }); } catch (x) {} A._txt[t.kind + ":" + t.e] = d; }, function () {}); })).then(function () { open(A, opt); });
+      Promise.all(txs.map(function (t) { return fetch(TXB + t.kind + "/" + t.e + ".json?v=191").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { try { Object.defineProperty(d, "_b", { value: TXB + t.kind + "/" }); } catch (x) {} A._txt[t.kind + ":" + t.e] = d; }, function () {}); })).then(function () { open(A, opt); });
       return;
     }
     if (gms.length && !A._gmt && !A._gmOff) {
       A._gmt = {};
-      Promise.all(gms.map(function (e) { return fetch(GMT + e + ".json?v=186").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { A._gmt[e] = d; }, function () {}); })).then(function () { open(A, opt); });
+      Promise.all(gms.map(function (e) { return fetch(GMT + e + ".json?v=191").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { A._gmt[e] = d; }, function () {}); })).then(function () { open(A, opt); });
       return;
     }
     /* v186: 표·그림이 든 문항이 있으면 gmtext.js 를 먼저(예전 것이 떠 있으면 새로) 받는다 */
     if ((gms.length || txs.length) && !A._gmOff && !(window.GMText && GMText.rb) && !A._gmj) {
-      A._gmj = 1; var gs = document.createElement("script"); gs.src = "/suneung-korean/js/gmtext.js?v=186"; gs.onload = gs.onerror = function () { open(A, opt); }; document.head.appendChild(gs); return;
+      A._gmj = 1; var gs = document.createElement("script"); gs.src = "/suneung-korean/js/gmtext.js?v=191"; gs.onload = gs.onerror = function () { open(A, opt); }; document.head.appendChild(gs); return;
     }
     opt = opt || {}; close();
     if (!document.getElementById("kp-css")) { var st = document.createElement("style"); st.id = "kp-css"; st.textContent = SHEET_CSS + "\n" + EXTRA; document.head.appendChild(st); }
