@@ -853,7 +853,7 @@
     ".kma-run .kgq{font-size:16.5px;margin:8px 0}.kma-run .kgq img{margin:8px auto}.kma-run .kgp{white-space:normal;font-size:15.5px}.kma-run .kgp .gmx-poem{white-space:pre-wrap}.kma-run .gmx-qbl{--gmx-bg:var(--k-bg)}"
   ].join("\n");
   document.head.appendChild(css);
-  if (!document.getElementById("kma-font")) { var kf = document.createElement("link"); kf.id = "kma-font"; kf.rel = "stylesheet"; kf.href = "/suneung-korean/fonts/kma/kma.css?v=150"; document.head.appendChild(kf); }
+  if (!document.getElementById("kma-font")) { var kf = document.createElement("link"); kf.id = "kma-font"; kf.rel = "stylesheet"; kf.href = "/suneung-korean/fonts/kma/kma.css?v=186"; document.head.appendChild(kf); }
 
   var pill = document.createElement("button"); pill.type = "button"; pill.className = "kma kma-pill";
   var dim = document.createElement("div"); dim.className = "kma kma-dim"; dim.hidden = true;

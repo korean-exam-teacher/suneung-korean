@@ -56,7 +56,8 @@
   /* ---------- 자료 불러오기 ---------- */
   var IMG = {}, GMQ = {}, CUT = {}, GMT = "/advanced-korean/gm/t/", TXB = "/advanced-korean/tx/";
   /* v147: PSAT 문항 열쇠 adv:psat:PS2025A-07 → {회차, 번호, 묶음(지문 그림 이름의 19-20)} */
-  function txOf(it) { var m = /^adv:(psat|leet):((?:PS|LEET)\d{4}[A-Z])-(\d+)$/.exec(it && it.k || ""); if (!m) return null; var p = it.p && it.p.imgs && it.p.imgs[0], s = p && /-p(\d+-\d+)\.webp/.exec(p.s || ""); return { kind: m[1], e: m[2], n: +m[3], set: s ? s[1] : "" }; }
+  function txOf(it) { var m = /^adv:(psat|leet):((?:PS|LEET)\d{4}[A-Z])-(\d+)$/.exec(it && it.k || ""); if (!m && /^adv:im:/.test(it && it.k || "")) { m = /\/pic\/im\/(IM2010O)-q(\d+)\.webp/.exec(it.q && it.q[0] && it.q[0].s || ""); if (m) m = [0, "im", m[1], m[2]]; }   /* v186: 임용은 객관식 회차(2010)만 글자로 — 서술형 회차는 원본 그림 그대로 */
+    if (!m) return null; var p = it.p && it.p.imgs && it.p.imgs[0], s = p && /-p(\d+-\d+)\.webp/.exec(p.s || ""); return { kind: m[1], e: m[2], n: +m[3], set: s ? s[1] : "" }; }
   /* v175: 쪽 그림의 한 부분(c = [x0, y0, x1, y1], 단위는 w·h = 쪽 크기 pt — 학력평가 지문·자료) — 잘라 새 그림으로. 크기: 원본 시험지 한 단(쪽 너비의 0.44쯤)이 과제 시험지 한 단(약 88mm)과 같게 */
   function loadPic(p) {
     if (!p.c) return loadImg(p.s);
@@ -549,7 +550,7 @@
     opt = opt || {}; close();
     if (!document.getElementById("kp-css")) { var st = document.createElement("style"); st.id = "kp-css"; st.textContent = SHEET_CSS + "\n" + EXTRA; document.head.appendChild(st); }
     /* v145: 글꼴은 하나 — KMA Serif(본명조)·KMA Sans(본고딕), 사이트에 올린 글꼴 파일. 컴퓨터마다 다른 글꼴로 찍히지 않게 */
-    if (!document.getElementById("kma-font")) { var lk = document.createElement("link"); lk.id = "kma-font"; lk.rel = "stylesheet"; lk.href = "/suneung-korean/fonts/kma/kma.css?v=150"; document.head.appendChild(lk); }
+    if (!document.getElementById("kma-font")) { var lk = document.createElement("link"); lk.id = "kma-font"; lk.rel = "stylesheet"; lk.href = "/suneung-korean/fonts/kma/kma.css?v=186"; document.head.appendChild(lk); }
     var items = A.items || [], sn = items.length > 0 && items.every(function (it) { var advImg = /^adv:(leet|im):/.test(it.k || "") && (it.q || []).length; if (advImg && !txOf(it)) return true;   /* v147: 글자 자료가 없는 LEET·임용 문항도 수능 양식에 그림으로(번호는 새로) */
       var tx = txOf(it); if (tx) { var TT = A._txt && A._txt[tx.kind + ":" + tx.e], tq = TT && TT.q && TT.q[String(tx.n)]; return !!(tq && (tq.ask || tq.img || hasX(tq))) || !!advImg; } if (it.gm) { var T = A._gmt && A._gmt[it.gm.e], q = T && T.q && T.q[String(it.gm.n)]; return !!(q && (q.ask || q.img || hasX(q))); } return /^sn:/.test(it.k) && it.txt && it.txt.ask; }), g = geom(sn), key = opt.key || null;
     var info = items.length + "문항" + (A.mode === "exam" && A.min ? " · 모의고사 " + A.min + "분" : "") + (A.due ? " · 마감 " + A.due : "");

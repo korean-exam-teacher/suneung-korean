@@ -60,12 +60,13 @@
      칸 = 글 또는 {s|b, rs, cs, a:"l"|"c"|"r"} · {t:"brk", d:"L"|"R", l:"[A]", b:[덩이]} 옆 꺾쇠 · {t:"fig", s:그림 주소, c:[x0,y0,x1,y1], W, H, dpi} 원본 그림에서 그림 부분만 잘라 보임.
      pr = 1 이면 인쇄(asgprint)의 상자·문단 이름표(qb·qbl·qbt·pp)로 */
   function plain(s) { return String(s).replace(/[﷐-﷗]/g, "").trim(); }
-  function mth(s) {   /* 수식 표시: ⟦_아래⟧ ⟦^위⟧ ⟦/분자|분모⟧ ⟦-윗줄⟧ ⟦√근호⟧ ⟦{중괄호 줄|줄⟧ ⟦X⟧빗금 친 칸 ⟦r⟧오른쪽 줄 */
+  function mth(s) {   /* 수식 표시: ⟦_아래⟧ ⟦^위⟧ ⟦/분자|분모⟧ ⟦-윗줄⟧ ⟦√근호⟧ ⟦{중괄호 줄|줄⟧ ⟦X⟧빗금 친 칸 ⟦D⟧대각선 칸 ⟦r⟧오른쪽 줄 */
     var h = em(s), k = 0, p;
     do { p = h; h = h.replace(/⟦([_^√-])([^⟦⟧]*)⟧/g, function (m, t, x) { return t === "_" ? "<sub>" + x + "</sub>" : t === "^" ? "<sup>" + x + "</sup>" : (t === "√" ? "√" : "") + '<span class="gmx-ov">' + x + "</span>"; })
       .replace(/⟦\/([^⟦⟧|]*)\|([^⟦⟧|]*)⟧/g, '<span class="gmx-fr"><span>$1</span><span>$2</span></span>'); } while (h !== p && ++k < 6);
     h = h.replace(/⟦\{([^⟦⟧]*)⟧/g, function (m, x) { return '<span class="gmx-bc">' + x.split("|").join("<br>") + "</span>"; });
     h = h.replace(/⟦X⟧/g, '<svg class="gmx-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg>');   /* 빗금 친 빈칸 */
+    h = h.replace(/⟦D⟧/g, '<svg class="gmx-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L100 100" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg>');   /* 대각선 하나 그은 칸 */
     return h.replace(/\n?⟦r⟧([^\n]*)/g, '<span class="gmx-rl">$1</span>').replace(/\n/g, "<br>");
   }
   function cropH(T, f) {
@@ -87,7 +88,7 @@
           return "<tr>" + r.map(function (c) {
             if (typeof c === "string") c = { s: c };
             var t = c.s != null ? plain(c.s) : "", al = c.a || (c.b || t.length > 14 || /\n/.test(t) ? "l" : "c");
-            return "<td" + (c.rs > 1 ? ' rowspan="' + c.rs + '"' : "") + (c.cs > 1 ? ' colspan="' + c.cs + '"' : "") + ' class="a' + al + '">' + (c.b ? rb(T, c.b, pr) : mth(c.s || "")) + "</td>";
+            return "<td" + (c.rs > 1 ? ' rowspan="' + c.rs + '"' : "") + (c.cs > 1 ? ' colspan="' + c.cs + '"' : "") + ' class="a' + al + (!c.b && t.length < 5 && t.indexOf("\n") < 0 ? " nw" : "") + '">' + (c.b ? rb(T, c.b, pr) : mth(c.s || "")) + "</td>";
           }).join("") + "</tr>"; }).join("") + "</table>"; }
       return "";
     }).join("");
@@ -129,7 +130,7 @@
     ".gmx-qbt{white-space:pre-wrap;text-align:justify}.gmx-qb.par .gmx-qbt{white-space:normal}.gmx-bp{text-indent:.6em}.gmx-bp.ni{text-indent:0}" +
     ".gmx-rl{display:block;text-align:right}.gmx-bc{display:inline-block;vertical-align:middle;line-height:1.25;padding:0 .5em;margin:0 .2em;text-align:center;text-indent:0;position:relative}.gmx-bc:before,.gmx-bc:after{content:'{';position:absolute;top:50%;left:0;font-weight:300;line-height:1;transform:translateY(-54%) scaleY(3.4)}.gmx-bc:after{content:'}';left:auto;right:0}" +
     ".gmx-qb .gmx-qb,.qb .qb{margin:.5em 0}.gmx-qb .gmx-qb.lab,.qb .qb.lab{margin-top:1em}.gmx-ar{text-align:right}.gmx-ac{text-align:center}.gmx-ah{font-weight:700}.gmx-pm{white-space:pre-wrap;text-align:left;text-indent:0}" +
-    ".gmx-tb{border-collapse:collapse;width:100%;margin:.6em 0;line-height:1.5;text-indent:0}.gmx-x{position:absolute;left:0;top:0;width:100%;height:100%}.gmx-tb td{position:relative;border:1px solid currentColor;padding:.25em .45em;vertical-align:middle}.gmx-tb td.ac{text-align:center}.gmx-tb td.al{text-align:left}.gmx-tb td.ar{text-align:right}.gmx-tb.nb>tbody>tr>td{border:0;padding:0 .3em 0 0}.gmx-tb.nb{margin:0}" +
+    ".gmx-tb{border-collapse:collapse;width:100%;margin:.6em 0;line-height:1.5;text-indent:0}.gmx-x{position:absolute;left:0;top:0;width:100%;height:100%}.gmx-tb td{position:relative;border:1px solid currentColor;padding:.25em .45em;vertical-align:middle}.gmx-tb td.nw{white-space:nowrap}.gmx-tb td .pp,.gmx-tb td .gmx-bp{text-align:left}.gmx-tb td.ac{text-align:center}.gmx-tb td.al{text-align:left}.gmx-tb td.ar{text-align:right}.gmx-tb.nb>tbody>tr>td{border:0;padding:0 .3em 0 0}.gmx-tb.nb{margin:0}" +
     ".gmx-crop{position:relative;overflow:hidden;max-width:100%;margin:.5em auto}.gmx-crop img{position:absolute!important;max-width:none!important;height:auto!important;margin:0!important}" +
     ".gmx-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.9em;margin:0 .15em;text-indent:0}.gmx-fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}.gmx-ov{text-decoration:overline}.gmx sub,.gmx sup,.gmx-q sub,.gmx-q sup,.sheet sub,.sheet sup{font-size:.7em;line-height:0}" +
     ".gmx-brk{position:relative;padding-left:2.4em}.gmx-brk.r{padding:0 2.4em 0 0}.gmx-brk::before{content:\"\";position:absolute;left:1.7em;top:.3em;bottom:.3em;width:.4em;border:1px solid currentColor;border-right:0}.gmx-brk.r::before{left:auto;right:1.7em;border:1px solid currentColor;border-left:0}.gmx-brl{position:absolute;left:0;top:50%;transform:translateY(-50%);line-height:1;white-space:nowrap;text-indent:0;letter-spacing:0}.gmx-brk.r .gmx-brl{left:auto;right:0}" +
@@ -139,7 +140,7 @@
     ".gmx u.ul,.gmx-q u.ul{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-skip-ink:none}" +
     ".gmx .bx,.gmx-q .bx{border:1px solid currentColor;padding:0 .15em;margin:0 .05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}.bx.bk{display:inline-block;white-space:nowrap;text-indent:0;line-height:1.4}";
   function css() {
-    if (!document.getElementById("kma-font")) { var l = document.createElement("link"); l.id = "kma-font"; l.rel = "stylesheet"; l.href = "/suneung-korean/fonts/kma/kma.css?v=150"; document.head.appendChild(l); }
+    if (!document.getElementById("kma-font")) { var l = document.createElement("link"); l.id = "kma-font"; l.rel = "stylesheet"; l.href = "/suneung-korean/fonts/kma/kma.css?v=186"; document.head.appendChild(l); }
     if (!document.getElementById("gmx-css")) { var s = document.createElement("style"); s.id = "gmx-css"; s.textContent = CSS; document.head.appendChild(s); }
   }
   css();
