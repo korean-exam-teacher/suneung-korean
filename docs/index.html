@@ -22,8 +22,8 @@ a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 .old{font-family:var(--title);font-weight:400}
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:58px;padding:0 clamp(20px,3.2vw,56px);background:rgba(254,254,253,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.brand{font-size:21px}
-.top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.brand{font-size:21px;white-space:nowrap;flex:none}
+.top nav{min-width:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .top nav a{font-size:15px;font-weight:500;color:var(--sub);padding:6px 12px;white-space:nowrap}
 .top nav a:hover{color:var(--text)}
 .top nav a.dim{color:var(--faint);font-weight:400}
@@ -56,20 +56,17 @@ footer .old{color:var(--sub);font-size:14px;margin-right:8px}
 <header class="top">
   <a class="brand old" href="./">국어의 모든 것</a>
   <nav aria-label="바로 가기">
-    <a href="/middle-korean/">개념 학습</a><a href="/seonsul-korean/">서·논술형</a><a href="suneung.html">수능</a><a href="/nonsul-korean/">대학 논술</a><a href="/advanced-korean/">공무원 · PSAT · LEET · 임용</a>
+    <a href="/middle-korean/">개념 학습</a><a href="/seonsul-korean/">서·논술형</a><a href="suneung.html">수능</a><a href="/nonsul-korean/">대학 논술</a><a href="/advanced-korean/">공무원 · PSAT · LEET · 임용</a><a href="board.html">질문 게시판</a>
     <span data-kma-tnav></span>
     <a class="dim" href="https://docs.google.com/forms/d/e/1FAIpQLSdCkEn1SwTAvnc03M6mEtuhApm3kOqn1BMdI0A_H7iGOQREGg/viewform" target="_blank" rel="noopener">의견 보내기</a>
   </nav>
 </header>
-<div class="first">
 <section class="hero">
   <div class="yb-pan" lang="okm" aria-label="용비어천가 제2장"><span><b>불</b><b>휘</b><i class="sp"></i><b>기</b><b>픈</b><i class="sp"></i><b>남</b><b>ᄀᆞᆫ</b><i class="sp"></i><b>ᄇᆞ</b><b>ᄅᆞ</b><b>매</b><i class="sp"></i><b>아</b><b>니</b><i class="sp"></i><b>뮐</b><b>ᄊᆡ</b></span><span><b>곶</b><i class="sp"></i><b>됴</b><b>코</b><i class="sp"></i><b>여</b><b>름</b><i class="sp"></i><b>하</b><b>ᄂᆞ</b><b>니</b></span><span><b>ᄉᆡ</b><b>미</b><i class="sp"></i><b>기</b><b>픈</b><i class="sp"></i><b>므</b><b>른</b><i class="sp"></i><b>ᄀᆞ</b><b>ᄆᆞ</b><b>래</b><i class="sp"></i><b>아</b><b>니</b><i class="sp"></i><b>그</b><b>츨</b><b>ᄊᆡ</b></span><span><b>내</b><b>히</b><i class="sp"></i><b>이</b><b>러</b><i class="sp"></i><b>바</b><b>ᄅᆞ</b><b>래</b><i class="sp"></i><b>가</b><b>ᄂᆞ</b><b>니</b></span></div>
   <span class="yb-cap">「용비어천가」 제2장</span>
   <h1>국어의 모든 것</h1>
   <p>개념부터 기출까지</p>
 </section>
-<section class="qb" id="qbox" aria-labelledby="qbH"></section>
-</div>
 <ol class="stages">
   <li><a class="stage" href="/middle-korean/">
     <span class="st-num">01</span>
@@ -114,8 +111,6 @@ footer .old{color:var(--sub);font-size:14px;margin-right:8px}
 <script src="/middle-korean/js/ink.js?v=121"></script>
 <script src="/middle-korean/js/live.js?v=115"></script>
 <script src="js/account.js?v=191"></script>
-<script src="js/board.js?v=190"></script>
-<link rel="stylesheet" href="css/board.css?v=192">
 <style id="v111-full">
 /* v111: 화면 가득 — 100%에서 상하좌우 여백을 거의 남기지 않는다 */
 .top{padding-inline:12px!important}
