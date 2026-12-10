@@ -328,7 +328,7 @@
     },
     siteSubmit: function (id, t, aid, ans) {
       var clean = {}, A = null;
-      Object.keys(ans || {}).forEach(function (k) { var v = ans[k]; clean[k] = typeof v === "number" ? v : String(v || "").slice(0, 1500); });
+      Object.keys(ans || {}).forEach(function (k) { var v = ans[k]; clean[k] = typeof v === "number" ? v : String(v || "").slice(0, /^seo:form:/.test(k) ? 4000 : 1500); });
       return need().then(function () { return DB.collection("asg").doc(aid).get(); }).then(function (d) {
         if (!d.exists) throw { code: "gone" }; A = d.data();
         var o = {}; o[uid()] = { at: Date.now(), ans: clean, id: ME.id };
@@ -445,7 +445,7 @@
       var keep = Promise.all([DB.collection("asg").doc(aid).get(), DB.collection("asgKey").doc(aid).get(), DB.collection("subs").doc(aid).get(), statDoc().get()]).then(function (x) {
         var a = x[0].data() || {}, key = (x[1].data() || {}).key || {}, old = (x[3].data() || {}).it || {}, resp = respOf(a.items, x[2].data() || {}), it = {};
         (a.items || []).forEach(function (q) {
-          if (a.kind === "seo") return;   /* v180: 서·논술형 문항은 응답 보관함에 넣지 않는다 */
+          if (a.kind === "seo" || a.kind === "form") return;   /* v180: 서·논술형 문항은 응답 보관함에 넣지 않는다 */
           var o = old[q.k] || {}, c = (o.c || [0, 0, 0, 0, 0, 0]).slice(0, 6), r = resp[q.k];
           if (r) for (var i = 0; i < 6; i++) c[i] = (+c[i] || 0) + r[i];
           it[q.k] = { t: String(q.title || "").slice(0, 80), a: String(q.a || "").slice(0, 30), nc: q.nc || 0, ans: key[q.k] || o.ans || 0, c: c, u: (o.u || 0) + 1, at: a.created || Date.now() };
@@ -832,6 +832,7 @@
     ".kma-tab.kma-float{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:79;border:1px solid var(--k-line);background:var(--k-bg);color:var(--k-ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:14.5px;box-shadow:0 4px 14px rgba(0,0,0,.1)}",
     ".kma .ntp{max-height:52vh;overflow:auto;margin:10px 0 0}.kma .ntp .nt small{display:block;color:var(--k-faint);font-size:12.5px;margin-top:4px}",
     "@media print{.kma-tab.kma-float{display:none!important}}",
+    ".kma-run .fin{width:100%;box-sizing:border-box;border:1px solid var(--k-line);border-radius:10px;background:transparent;padding:11px 13px;font:inherit;font-size:15px;color:inherit}.kma-run label.ch input{margin:0;accent-color:var(--k-brand)}",
     ".kma-run .foot{position:fixed;left:0;right:0;bottom:0;background:var(--k-bg);border-top:1px solid var(--k-line);padding:12px 18px;display:flex;justify-content:center;gap:10px;align-items:center}",
     "@media (max-width:560px){.kma .bars div{grid-template-columns:96px 1fr 58px}.kma-box{padding:22px 18px}}",
     ".kma-pill em{font-style:normal;font-size:12px;font-weight:700;color:var(--k-sub);border-right:1px solid var(--k-line);padding-right:8px}",
@@ -871,7 +872,7 @@
   function paintTnav() {
     var el = document.querySelector("[data-kma-tnav]"); if (!el) return;
     var T = "/suneung-korean/teacher.html";
-    el.innerHTML = S && ROLE ? '<a href="' + T + '#st">학생 현황</a><a href="' + T + '#asg">과제</a><a href="' + T + '#nt">공지</a>' + (ROLE === "admin" ? '<a href="' + T + '#adm">선생님 관리</a>' : "") : "";
+    el.innerHTML = S && ROLE ? '<a href="' + T + '#st">학생 현황</a><a href="' + T + '#asg">과제</a><a href="' + T + '#nt">공지</a><a href="/suneung-korean/collect.html">과제물 모으기</a>' + (ROLE === "admin" ? '<a href="' + T + '#adm">선생님 관리</a>' : "") : "";
   }
   /* v107: 학생 화면 위쪽 '과제' 탭 — 화면 머리의 메뉴에 넣고, 메뉴가 없거나 안 보이면 위쪽 가운데에 띄운다 */
   var topTab = null, tabT = null, tabFloat = false, tabFront = false;
@@ -976,7 +977,7 @@
     var adm = ROLE === "admin", T = "/suneung-korean/teacher.html";
     box().innerHTML = '<h2 id="kmaH">' + esc((SUM && SUM.name) || S.id) + ' <span class="tag done">' + (adm ? "관리자" : "선생님") + "</span></h2>" +
       '<p class="s">첫 화면 위쪽 메뉴에서도 열 수 있어요. 문제 화면에서는 담은 문제 옆 \'과제로 내기\' 단추로 바로 낼 수 있어요.</p>' +
-      '<div class="tl"><a href="' + T + '#st">학생 현황</a><a href="' + T + '#asg">과제</a><a href="' + T + '#rs">응답률</a><a href="' + T + '#nt">공지</a>' + (adm ? '<a href="' + T + '#adm">선생님 관리</a>' : "") + "</div>" +
+      '<div class="tl"><a href="' + T + '#st">학생 현황</a><a href="' + T + '#asg">과제</a><a href="' + T + '#rs">응답률</a><a href="' + T + '#nt">공지</a><a href="/suneung-korean/collect.html">과제물 모으기</a>' + (adm ? '<a href="' + T + '#adm">선생님 관리</a>' : "") + "</div>" +
       '<h3 style="margin:16px 0 0;font-size:15px">과제 함께 풀기</h3><p class="s" style="margin:2px 0 0">학생이 보는 과제 화면을 그대로 열어요. 수업을 열어 두면 학생 화면에도 같이 떠요.</p>' +
       (!ASG ? '<p class="s" style="margin-top:8px">불러오는 중…</p>' : ASG.length ? '<ul class="al" style="margin-top:8px;max-height:38vh;overflow:auto">' + ASG.slice().reverse().map(function (a) {
         return '<li><span><b>' + esc(a.title) + "</b><small>" + a.items.length + "문항 · " + esc(a.cls || "모든 학생") + (isExam(a) ? " · 모의고사 " + a.min + "분" : "") + '</small></span><button class="btn" type="button" data-a="' + esc(a.id) + '">함께 풀기</button></li>'; }).join("") + "</ul>" : '<p class="s" style="margin-top:8px">아직 낸 과제가 없어요.</p>') +
@@ -1009,7 +1010,7 @@
       if (!ASG) { B.innerHTML = '<p class="s" style="margin-top:14px">불러오는 중…</p>'; return; }
       B.innerHTML = ASG.length ? '<ul class="al" style="margin-top:12px">' + ASG.slice().reverse().map(function (a) {
         var d = a.done, x = isExam(a), st = d ? '<span class="tag done">제출 ' + (d.n ? d.sc + "/" + d.n : "") + "</span>" : (a.due ? '<span class="tag">마감 ' + a.due.slice(5).replace("-", ".") + "</span>" : "");
-        return '<li><span><b>' + esc(a.title) + "</b><small>" + a.items.length + "문항" + (x ? " · 모의고사 " + a.min + "분" : "") + (a.msg ? " · " + esc(a.msg.slice(0, 40)) : "") + '</small></span><button class="btn" type="button" data-a="' + esc(a.id) + '">' + (d ? "다시 보기" : x ? (examSt(a) ? "이어 풀기" : "시작") : "풀기") + "</button>" + (a.kind === "seo" && a.rel ? '<a class="btn" href="/seonsul-korean/#/r/' + esc(a.id) + '" style="text-decoration:none">결과</a>' : "") + st + "</li>";
+        return '<li><span><b>' + esc(a.title) + "</b><small>" + cntOf(a) + (x ? " · 모의고사 " + a.min + "분" : "") + (a.msg ? " · " + esc(a.msg.slice(0, 40)) : "") + '</small></span><button class="btn" type="button" data-a="' + esc(a.id) + '">' + (d ? "다시 보기" : x ? (examSt(a) ? "이어 풀기" : "시작") : a.kind === "form" ? "쓰기" : "풀기") + "</button>" + (a.kind === "seo" && a.rel ? '<a class="btn" href="/seonsul-korean/#/r/' + esc(a.id) + '" style="text-decoration:none">결과</a>' : "") + st + "</li>";
       }).join("") + "</ul>" : '<p class="s" style="margin-top:14px">선생님이 낸 과제가 없어요.</p>';
       B.querySelectorAll("[data-a]").forEach(function (b) { b.onclick = function () { openRun(b.dataset.a); }; });
     }
@@ -1055,6 +1056,14 @@
   /* ---------- 과제 풀기 ---------- */
   var CUR = null, ANS = {}, TICK = null;
   /* v106: 모의고사 — 시작한 때부터 제한 시간이 흐르고, 끝나면 그때까지 고른 답을 제출한다 */
+  /* v190: 과제물(kind:"form", collect.html 에서 냄) — 문항마다 ft: s 짧은 글, l 긴 글, u 링크, c 고르기(ch). 답은 모두 글자(nc:0)라 채점·응답률에는 들어가지 않는다 */
+  function cntOf(a) { return a.kind === "form" ? "과제물" : a.items.length + "문항"; }
+  function formIn(it, v, ro) {
+    var k = esc(it.k), d = ro ? " disabled" : "";
+    if (it.ft === "c") return '<div class="chs" role="radiogroup" aria-label="' + esc(it.title) + '">' + (it.ch || []).map(function (c) { return '<label class="ch' + (v === c ? " sel" : "") + '"><input type="radio" name="' + k + '" data-w="' + k + '" value="' + esc(c) + '"' + (v === c ? " checked" : "") + d + ">" + esc(c) + "</label>"; }).join("") + "</div>";
+    if (it.ft === "l") return '<textarea data-w="' + k + '" maxlength="4000" aria-label="' + esc(it.title) + '"' + (ro ? " readonly" : "") + ">" + esc(v || "") + "</textarea>";
+    return '<input type="' + (it.ft === "u" ? "url" : "text") + '" class="fin" data-w="' + k + '" maxlength="500" aria-label="' + esc(it.title) + '" placeholder="' + (it.ft === "u" ? "https://" : "") + '" value="' + esc(v || "") + '"' + (ro ? " readonly" : "") + ">";
+  }
   function isExam(a) { return !!(a && a.mode === "exam" && a.min > 0); }
   function examSt(a) { return a.st || +ls("kma.x." + a.id) || 0; }
   function examLeft(a) { return examSt(a) + a.min * 60000 - Date.now(); }
@@ -1168,14 +1177,15 @@
     if (CUR && CUR._gmt === 1) { run.innerHTML = '<div class="in"><p style="padding:60px 0;text-align:center;color:var(--k-sub)">문제를 불러오는 중…</p></div>'; return; }
     var a = CUR, tv = !!a.t, done = !!a.done, key = a.key || {}, exam = isExam(a), over = !tv && exam && !done && examLeft(a) <= 0, show = done || (tv && TSHOW);
     var lc = tv && window.Live && Live.code ? Live.code() : "";
-    var h = '<div class="in"><div class="top"><div><b style="font-size:18px">' + esc(a.title) + '</b><div style="font-size:13px;color:var(--k-sub)">' + a.items.length + "문항" + (exam ? " · 모의고사 " + a.min + "분" : "") + (a.due ? " · 마감 " + esc(a.due) : "") +
+    var h = '<div class="in"><div class="top"><div><b style="font-size:18px">' + esc(a.title) + '</b><div style="font-size:13px;color:var(--k-sub)">' + cntOf(a) + (exam ? " · 모의고사 " + a.min + "분" : "") + (a.due ? " · 마감 " + esc(a.due) : "") +
       (tv ? " · " + esc(a.cls || "모든 학생") + " · 선생님 보기(제출되지 않아요)" : done ? " · 제출함" + (a.done.n ? " " + a.done.sc + "/" + a.done.n : "") + (a._auto ? " · 시간이 끝나 자동으로 제출했어요" : "") : (exam ? " · 닫아도 시간은 계속 흘러요" : "")) + '</div></div>' +
-      '<div style="display:flex;gap:8px;align-items:center">' + (tv ? '<button class="btn" type="button" id="kmaTK">' + (TSHOW ? "정답 숨기기" : "정답 보기") + "</button>" : "") + (!tv && exam && !done ? '<span class="tm' + (examLeft(a) <= 60000 ? " low" : "") + '" id="kmaTm" role="timer">남은 시간 ' + mmss(examLeft(a)) + "</span>" : "") + '<button class="btn" type="button" id="kmaPr" title="종이에 풀 수 있게 인쇄(미리 보기)">인쇄</button><button class="btn" type="button" id="kmaRX">닫기</button></div></div>' +
+      '<div style="display:flex;gap:8px;align-items:center">' + (tv ? '<button class="btn" type="button" id="kmaTK">' + (TSHOW ? "정답 숨기기" : "정답 보기") + "</button>" : "") + (!tv && exam && !done ? '<span class="tm' + (examLeft(a) <= 60000 ? " low" : "") + '" id="kmaTm" role="timer">남은 시간 ' + mmss(examLeft(a)) + "</span>" : "") + '' + (a.kind === "form" ? "" : '<button class="btn" type="button" id="kmaPr" title="종이에 풀 수 있게 인쇄(미리 보기)">인쇄</button>') + '<button class="btn" type="button" id="kmaRX">닫기</button></div></div>' +
       (a.msg ? '<p class="s" style="margin:14px 0 0;white-space:pre-wrap">' + esc(a.msg) + "</p>" : "");
     /* v127: 같은 지문의 문항을 한 묶음(.set)으로 — 지문은 .set-p(넓은 화면에서는 왼쪽 붙박이 칸), 문항은 .set-q. 지문이 없는 문항은 전처럼 가운데 한 줄 */
     var qHtml = function (it, n) {
       var v = ANS[it.k], ans = key[it.k];
       var h = '<div class="q"><div class="qh"><b>' + (n + 1) + ".</b>" + esc(it.title || "") + "</div>";
+      if (a.kind === "form") return '<div class="q"><div class="qh" style="font-size:16.5px;color:var(--k-ink)"><b>' + (n + 1) + ".</b>" + esc(it.title) + "</div>" + formIn(it, v, done || over || tv) + "</div>";
       if (it.txt) {
         h += '<div class="ask">' + mkh(it.txt.ask) + "</div>" + (it.txt.body ? '<div class="pas">' + pasH(it.txt.body, "보기:" + String(it.k || "").slice(3)) + "</div>" : "");
       }
@@ -1227,8 +1237,9 @@
     h += "</div>";
     /* v180: 서술형은 쓰는 동안 화면을 다시 그리지 않으므로 '안 푼 문제' 수를 그때그때 다시 센다 */
     var leftOf = function () { return a.items.filter(function (it) { return it.nc ? !ANS[it.k] : !String(ANS[it.k] || "").trim(); }).length; }, left = leftOf();
+    var leftT = function (l) { return a.kind === "form" ? (l ? "안 쓴 칸 " + l + "개" : "다 썼어요") : l ? "안 푼 문제 " + l + "개" : "다 풀었어요"; };
     h += '<div class="foot">' + (tv ? '<span style="font-size:14px;color:var(--k-sub)">' + (lc ? "수업 <b style=\"letter-spacing:2px;color:var(--k-ink)\">" + esc(lc) + "</b> · 학생 화면에도 이 과제가 떠 있어요" : "학생과 함께 보려면") + "</span>" + (lc ? "" : (can("live") && window.Live && Live.open ? '<button class="btn pri" type="button" id="kmaLv">학생 화면에 띄우기(수업 열기)</button>' : "")) + '<button class="btn" type="button" id="kmaRX2">닫기</button>' : done ? '<span style="font-size:14px">제출했어요' + (a.done.n ? " · " + a.done.sc + "/" + a.done.n + "점" : "") + '</span><button class="btn" type="button" id="kmaRX2">닫기</button>'
-      : '<span id="kmaLeft" style="font-size:14px;color:var(--k-sub)">' + (left ? "안 푼 문제 " + left + "개" : "다 풀었어요") + '</span><button class="btn pri" type="button" id="kmaSub">제출하기</button>') + '<span class="msg" id="kmaRM" role="alert" style="margin:0"></span></div>';
+      : '<span id="kmaLeft" style="font-size:14px;color:var(--k-sub)">' + leftT(left) + '</span><button class="btn pri" type="button" id="kmaSub">제출하기</button>') + '<span class="msg" id="kmaRM" role="alert" style="margin:0"></span></div>';
     var keepIn = {};   /* v127: 지문 칸 안에서 보던 자리(답을 고르면 화면을 다시 그리므로) */
     if (run._cur === a.id) [].forEach.call(run.querySelectorAll(".set-p[data-ls]"), function (e) { if (e.scrollTop) keepIn[e.getAttribute("data-ls")] = e.scrollTop; });
     run._cur = a.id; run._keepIn = keepIn;
@@ -1236,18 +1247,23 @@
     setTops(); keepBoxes();
     fillGm();
     document.getElementById("kmaRX").onclick = closeRun;
-    document.getElementById("kmaPr").onclick = printRun;
+    var pb = document.getElementById("kmaPr"); if (pb) pb.onclick = printRun;
     var x2 = document.getElementById("kmaRX2"); if (x2) x2.onclick = closeRun;
     var tk = document.getElementById("kmaTK"); if (tk) tk.onclick = function () { TSHOW = !TSHOW; var y = run.scrollTop; paintRun(); keepY(y); };
     var lv = document.getElementById("kmaLv"); if (lv) lv.onclick = function () { lv.disabled = true; Live.open(); var n = 0, iv = setInterval(function () { if ((Live.code && Live.code()) || ++n > 20) { clearInterval(iv); if (!run.hidden && CUR && CUR.t) { var y = run.scrollTop; paintRun(); keepY(y); liveTell(); } } }, 400); };
     run.querySelectorAll(".ch[data-k]").forEach(function (b) { b.onclick = function () { ANS[b.dataset.k] = +b.dataset.n; if (!tv) ls("kma.d." + a.id, ANS); var y = run.scrollTop; paintRun(); keepY(y); }; });
-    run.querySelectorAll("textarea[data-w]").forEach(function (t) { t.oninput = function () { ANS[t.dataset.w] = t.value; if (!tv) ls("kma.d." + a.id, ANS);
+    run.querySelectorAll("[data-w]").forEach(function (t) { t.oninput = function () { ANS[t.dataset.w] = t.value; if (t.type === "radio") run.querySelectorAll(".ch").forEach(function (c) { var r = c.querySelector("input"); if (r) c.classList.toggle("sel", r.checked); }); if (!tv) ls("kma.d." + a.id, ANS);
       var l = leftOf(), le = document.getElementById("kmaLeft"), b = document.getElementById("kmaSub"), m = document.getElementById("kmaRM");
-      if (le) le.textContent = l ? "안 푼 문제 " + l + "개" : "다 풀었어요";
+      if (le) le.textContent = leftT(l);
       if (b && b.dataset.sure) { delete b.dataset.sure; b.textContent = "제출하기"; if (m) m.textContent = ""; } }; });
     var sb = document.getElementById("kmaSub");
     if (sb) sb.onclick = function () {
       var l = leftOf(); if (l && !over && !confirmLeft(sb, l)) return;
+      if (a.kind === "form") {   /* 한 학급의 과제물이 문서 하나(1MiB)에 모이므로 한 사람 4,000자까지 */
+        var fm = document.getElementById("kmaRM"), tot = a.items.reduce(function (s, it) { return s + String(ANS[it.k] || "").length; }, 0), bad = a.items.filter(function (it) { var v = String(ANS[it.k] || "").trim(); return it.ft === "u" && v && !/^https?:\/\/\S+\.\S+/i.test(v); })[0];
+        if (tot > 4000) { fm.textContent = "모두 4,000자까지 낼 수 있어요. 지금 " + tot.toLocaleString() + "자예요."; return; }
+        if (bad) { fm.textContent = "링크는 https:// 로 시작하는 주소를 넣어 주세요."; return; }
+      }
       doSubmit(false);
     };
   }
@@ -1340,7 +1356,7 @@
   /* 안 푼 문제가 있으면 한 번 더 누르게 한다(창 띄우지 않음) */
   function confirmLeft(b, left) {
     if (b.dataset.sure) return true;
-    b.dataset.sure = "1"; b.textContent = "그래도 제출하기"; document.getElementById("kmaRM").textContent = "안 푼 문제가 " + left + "개 있어요.";
+    b.dataset.sure = "1"; b.textContent = "그래도 제출하기"; document.getElementById("kmaRM").textContent = (CUR && CUR.kind === "form" ? "안 쓴 칸이 " : "안 푼 문제가 ") + left + "개 있어요.";
     return false;
   }
 
