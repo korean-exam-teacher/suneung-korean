@@ -20,6 +20,7 @@
   function el(html) { var t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
   function mm(v) { return (Math.round(v * 100) / 100) + "mm"; }
   var EXTRA = [
+    ".xb{margin:.35em 0}.xb>.pp.ni{text-indent:0}.sheet .gmx-tb{line-height:1.45}.sheet .gmx-tb td{border-color:#000;border-width:var(--tw)}.sheet .gmx-tb.nb td{border-width:0}.pp.gmx-ar{text-align:right}.pp.gmx-ac{text-align:center}.pp.gmx-ah{font-weight:700}.sheet .gmx-rl{text-indent:0}.xu .qb{margin:.5em 0}.xu .qb.lab{margin-top:1.1em}",   /* v186 */
     ".sheet{text-justify:inter-word}",   /* v147: 양쪽 맞춤에서 한자 앞뒤가 벌어지지 않게 */
     ".sheet img.inl{display:inline!important;width:auto!important;max-width:none!important;height:.92em!important;vertical-align:-.1em;margin:0 .06em;border:0!important;box-shadow:none!important;background:none!important}.sheet .gt{font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-weight:500}.sheet b.bd{font-weight:700}.sheet u.ul{text-decoration:underline;text-decoration-thickness:.2mm;text-underline-offset:.22em;text-decoration-skip-ink:none}.sheet .bx{border:.2mm solid #000;padding:0 .15em;margin:0 .05em;-webkit-box-decoration-break:clone;box-decoration-break:clone}",   /* v125: 밑줄·글자 상자 */
     '@font-face{font-family:"OldHangulSerif";font-weight:400;font-display:swap;src:url(/suneung-korean/fonts/oh-nanum.woff) format("woff");unicode-range:U+1100-11FF,U+A960-A97F,U+D7B0-D7FF,U+302E-302F,U+3165-318E}',
@@ -243,7 +244,7 @@
     return '<span class="qn gmn advn" style="right:' + ((1 - b.x1 / r.w) * 100).toFixed(2) + "%;top:calc(100cqw * " + ((b.t0 - 1) / r.w).toFixed(5) + ");min-width:" + ((b.x1 - b.x0 + 2) / r.w * 100).toFixed(2) + "%;font-size:calc(100cqw * " + (hm * 1.25).toFixed(4) + ');text-align:right">' + n + ".</span>";
   }
   function wholeImg(o, mmPerPx) { var wmm = Math.round(o.w * mmPerPx * 10) / 10; return '<div class="pimg qfg" style="width:min(100%,' + wmm + "mm);aspect-ratio:" + o.w + "/" + o.h + '"><img src="' + esc(o.src) + '" alt=""></div>'; }
-  function choiceCols(ch, g) { if (ch.some(function (c) { return /\n/.test(c); })) return 1; var cpl = (g.colW - 2) / (g.pt * 0.3528 * 1.02), mx = Math.max.apply(null, ch.map(function (c) { return Array.from(c).length; })); if (mx + 2.2 <= cpl / 5) return 5; if (mx + 2.2 <= cpl / 2) return 2; return 1; }
+  function choiceCols(ch, g) { if (ch.some(function (c) { return /\n|⟦[r{]/.test(c); })) return 1; var cpl = (g.colW - 2) / (g.pt * 0.3528 * 1.02), mx = Math.max.apply(null, ch.map(function (c) { return Array.from(c).length; })); if (mx + 2.2 <= cpl / 5) return 5; if (mx + 2.2 <= cpl / 2) return 2; return 1; }
   function rangeLabel(ns) { ns = ns.slice().sort(function (a, b) { return a - b; }); if (ns.length < 2) return String(ns[0]); return ns[ns.length - 1] - ns[0] === ns.length - 1 ? ns[0] + "~" + ns[ns.length - 1] : ns.join(", "); }
   /* v150: <보기> 줄 표시 — 줄글 문단은 첫 줄 들여쓰기(\uE004), 목록 줄(◦·ㄱ.·(가) 등)은 둘째 줄부터 글머리 뒤에 맞춤(\uE005~7) — 3단계 인쇄와 같은 규칙 */
   function bogiMark(body) { return String(body).split("\n").map(function (x) { var p = x.replace(/[\uFDD0-\uFDD7]/g, "").trim(); if (p.length < 30) return x;
@@ -262,6 +263,28 @@
   var NOIND = /^([가-힣A-Za-z]{1,6}(?: [가-힣]{1,4}){0,2}\s*[:：]|[ㄱ-ㅎ]\s*[.．]|[○◦•∙·▪■□◇◆※\-–—]|\([가-하A-Z0-9]\)|[가-하]\s*[.．]|\d+\s*[.．)]|[①-⑳㉠-㉭<〈「\[])/;
   function isPoem(t) { var L = t.split("\n").filter(function (x) { return x.trim(); }); if (L.length < 6) return false; var s = 0; L.forEach(function (x) { s += x.length; }); return s / L.length < 26; }
 
+  /* v186: 표·그림·옆 꺾쇠가 든 문항·지문(x) — 화면과 같은 gmtext.js 의 rb 로 그린다. gmtext.js 를 못 받았으면 원본 그림으로 */
+  function hasX(t) { return !!(t && t.x && window.GMText && GMText.rb); }
+  function xq(tq, T) { var x = tq.x; return { ask: x.ask, ch: x.ch, chh: x.chh, xb: x.b, xT: T }; }
+  /* 글 덩이를 낱말로: 수식 표시(⟦ ⟧) 안의 빈칸은 나누지 않는다 */
+  function xTok(s) { return String(s).trim().replace(/⟦[^⟦⟧]*⟧/g, function (m) { return m.replace(/ /g, " "); }).split(" "); }
+  /* 나뉜 뒤쪽 조각에도 앞에서 열린 밑줄·상자·굵게·고딕을 이어 준다 */
+  function xOpen(s) { var o = ""; [[0xFDD0, 0xFDD1], [0xFDD2, 0xFDD3], [0xFDD4, 0xFDD5], [0xFDD6, 0xFDD7]].forEach(function (k) { var a = String.fromCharCode(k[0]); if (s.lastIndexOf(a) > s.lastIndexOf(String.fromCharCode(k[1]))) o += a; }); return o; }
+  function xPas(B, L, T, gk, brk) {
+    L.forEach(function (b) {
+      if (typeof b === "string") b = { t: "p", s: b };
+      if (b.t === "brk") { xPas(B, b.b, T, gk, { side: b.d, l: b.l, id: gk + "#x" + B.length }); return; }
+      if (b.t === "poem") { var P = b.s.split("\n"); B.push({ t: "text", tok: P, box: gk, brk: brk, make: function (i, j) { return '<div class="poem">' + GMText.mth(xOpen(P.slice(0, i).join("\n")) + P.slice(i, j).join("\n")) + (P[j - 1] === "" ? "<br>" : "") + "</div>"; } }); return; }
+      if (b.t === "p") {
+        var p = b.s.replace(/[﷐-﷗]/g, "").trim(), head = !b.a && (/^\((가|나|다|라|마)\)$|^\[[A-Z]\]$|^<[^>]+>$|^\[(앞부분|중략|뒷부분)/.test(p) || p.length < 8), ni = b.a || /^[*＊※]/.test(p) || SPKL.test(p), tok = xTok(b.s);
+        B.push({ t: "text", tok: tok, box: gk, brk: brk, make: function (i, j, cont, more) { return '<div class="pp' + (head || b.a === "h" ? " ph" : "") + (ni ? " sp" : "") + (b.a ? " gmx-a" + b.a : "") + (cont && i ? " cont" : "") + (more && !b.a ? " pbrk" : "") + '">' + GMText.mth(xOpen(tok.slice(0, i).join(" ")) + tok.slice(i, j).join(" ")) + "</div>"; } });
+        return;
+      }
+      /* 표·상자·그림: 쪼개지 않는다 */
+      B.push({ t: "text", tok: [JSON.stringify(b).replace(/[<>&]/g, " ")], box: gk, brk: brk, make: function () { return '<div class="xu">' + GMText.rb(T, [b], 1) + "</div>"; } });
+    });
+  }
+
   function build(A, g) {
     var items = A.items || [], P = [], B = [];
     /* 같은 지문 묶음: 열쇠 = 글 지문(pk 또는 지문 글) · 그림 지문(첫 그림 주소) · 공무원(회차+지문 차례) */
@@ -271,13 +294,15 @@
       if (it.txt && it.txt.pk) o.key = "t|" + it.txt.pk;
       /* v147: PSAT 글자 자료 — 문항·지문을 글자로(없는 것은 그 자료의 그림, 그것도 없으면 사이트 원본 그림) */
       var tx = txOf(it), TT = tx && A._txt && A._txt[tx.kind + ":" + tx.e], tq = TT && TT.q && TT.q[String(tx.n)], tp = TT && tx.set && TT.p && TT.p[tx.set], tsc = TT && TT.pt ? g.pt / TT.pt : 1;
-      if (tp && (tp.pas || tp.img)) {
+      if (tp && (tp.pas || tp.img || hasX(tp))) {
         o.key = "x|" + tx.e + "|" + tx.set;
-        if (tp.pas) o.gpas = tp.pas;
+        if (hasX(tp)) { o.xpas = tp.x; o.xT = TT; }   /* v186 */
+        else if (tp.pas) o.gpas = tp.pas;
         else need.push(loadImg(TXB + tx.kind + "/i/" + tp.img[0]).then(function (r) { r.dpi = TT.dpi / tsc; o.pimgs.push(r); }));
       }
       else if (it.p && it.p.imgs && it.p.imgs.length) { o.key = "p|" + it.p.imgs[0].s + (it.p.imgs[0].c ? "#" + it.p.imgs[0].c.join(",") : ""); it.p.imgs.forEach(function (p, i) { need.push(loadPic(p).then(function (r) { o.pimgs[i] = r; })); }); }
-      if (tq && tq.ask) { o.gt = tq; if (tq.fig) need.push(loadImg(TXB + tx.kind + "/i/" + tq.fig[0]).then(function (r) { r.mmpp = 25.4 / TT.dpi * tsc; o.qimgs[0] = r; })); }
+      if (hasX(tq)) o.gt = xq(tq, TT);   /* v186 */
+      else if (tq && tq.ask) { o.gt = tq; if (tq.fig) need.push(loadImg(TXB + tx.kind + "/i/" + tq.fig[0]).then(function (r) { r.mmpp = 25.4 / TT.dpi * tsc; o.qimgs[0] = r; })); }
       else if (tq && tq.img) need.push(loadImg(TXB + tx.kind + "/i/" + tq.img[0]).then(function (r) { r.mmpp = 25.4 / TT.dpi * tsc; r.nx = tq.nx; o.gimg = r; }));
       else (it.q || []).forEach(function (p, i) { need.push(loadPic(p).then(function (r) { o.qimgs[i] = r; })); });
       if (it.gm) need.push(gmQ(it.gm.e).then(function (d) {
@@ -287,8 +312,10 @@
         var q = d.q.filter(function (x) { return x.n === it.gm.n; })[0], jobs = [];
         (d.p || []).forEach(function (p, i) { if (p.rng[0] <= it.gm.n && it.gm.n <= p.rng[1]) { o.key = "g|" + it.gm.e + "|" + i;
           var tp = T && T.p && T.p[String(i)];
+          if (hasX(tp)) { o.xpas = tp.x; o.xT = T; return; }   /* v186 */
           if (tp && tp.pas) { o.gpas = tp.pas; return; }
           jobs.push(Promise.all([loadImg(p.img), gmHd()]).then(function (v) { var r = v[0], H = v[1][it.gm.e]; r.dpi = 150 / (T ? sc : 1); if (H && H[i]) r.hd = H[i]; o.pimgs.push(r); })); } });
+        if (hasX(tq)) { o.gt = xq(tq, T); return Promise.all(jobs); }   /* v186 */
         if (tq && tq.ask) {
           o.gt = tq;
           if (tq.fig) jobs.push(loadImg(GMT + "i/" + tq.fig[0]).then(function (r) { r.mmpp = 25.4 / T.dpi * sc; o.qimgs[0] = r; }));
@@ -311,14 +338,15 @@
       P.forEach(function (o) { if (o.key) (groups[o.key] = groups[o.key] || []).push(o.n); });
       P.forEach(function (o) {
         var it = o.it, t = it.txt || o.gt, pas = t && t.pas ? String(t.pas) : (o.gpas || ""), gk = o.key || (pas ? "x|" + o.n : "");
-        var hasPas = (pas || o.pimgs.length) && !(gk && shown[gk]);
+        var hasPas = (pas || o.xpas || o.pimgs.length) && !(gk && shown[gk]);
         if (hasPas) {
           if (gk) shown[gk] = 1;
           var ns = groups[o.key] || [o.n];
           B.push({ t: "head", html: '<div class="gh"><span class="rg">[' + (ns.length > 1 || o.key ? rangeLabel(ns) : o.n) + "]</span>" + esc(instText(it.txt && it.txt.pk, ns)) + "</div>" });
           o.pimgs.forEach(function (r) { if (!r.ok) return; if (g.sn && /^adv:(leet|im):/.test(it.k || "") && r.hd == null) r.hd = headCut(r);   /* v147: 원본 지문 그림 맨 위의 머리말 줄은 떼고 시험지 머리말로 */
             B.push(imgBlock(r, "pfg", r.dpi ? 25.4 / r.dpi : 0.127, g)); });
-          if (pas) {
+          if (o.xpas) xPas(B, o.xpas, o.xT, gk, null);   /* v186 */
+          else if (pas) {
             /* v149: 수능 지문의 꺾쇠([A]) — 자리 파일(ASG_SN_MARK.b)로 범위를 찾아 묶인 문단 옆에 꺾음선(수능 문제지처럼) */
             var M = window.ASG_SN_MARK, pk = it.txt && it.txt.pk, brs = M && M.b && pk ? M.b[pk] : null, bid = 0;
             if (window.KMA && KMA.speakers) pas = KMA.speakers(pas);   /* v177: 대화 지문은 화자마다 줄을 바꾼다 */
@@ -362,7 +390,9 @@
         /* 문항: 통째로 한 단에 */
         var h = "";
         if (t && t.ask) {
-          h += '<div class="qs"><span class="qn">' + o.n + ".</span>" + em(t.ask) + "</div>";
+          var te = t.xT ? GMText.mth : em;   /* v186 */
+          h += '<div class="qs"><span class="qn">' + o.n + ".</span>" + te(t.ask) + "</div>";
+          if (t.xb) h += '<div class="xb">' + GMText.rb(t.xT, t.xb, 1) + "</div>";
           o.qimgs.forEach(function (r) { if (r && r.ok) h += wholeImg(r, r.mmpp || 0.127); });
           (Array.isArray(t.body) ? t.body : (t.body ? [t.body] : [])).forEach(function (tb) {   /* v144: 상자가 여럿이면 차례로 */
             var m = /^<\s*([^<>]{1,24}?)\s*>\s*/.exec(String(tb).replace(/[\uFDD0-\uFDD7]/g, "")), raw = String(tb), lab = m ? m[1].replace(/\s+/g, "") : "", body = raw;
@@ -379,10 +409,10 @@
           if (it.nc && ch.length === it.nc && ch.some(function (c) { return /\t/.test(c); })) {   /* v145: 표처럼 칸을 나눈 선택지(머리 줄 ㉠ ㉡ …) */
             var tk = ch[0].split("\t").length;
             var tl = ch.some(function (c) { return c.split("\t").some(function (x) { return x.replace(/[\uFDD0-\uFDD7]/g, "").length > 10; }); });   /* 긴 칸(문장)은 왼쪽 맞춤 */
-            h += '<div class="qt' + (tl ? " tl" : "") + '" style="grid-template-columns:1.6em repeat(' + tk + ',minmax(0,1fr))">' + (t.chh && t.chh.length === tk ? "<div></div>" + t.chh.map(function (x) { return '<div class="qth">' + em(x) + "</div>"; }).join("") : "") +
-              ch.map(function (c, i) { return "<div class=\"qtn\">" + CIR[i] + "</div>" + c.split("\t").map(function (x) { return "<div>" + em(x) + "</div>"; }).join(""); }).join("") + "</div>";
+            h += '<div class="qt' + (tl ? " tl" : "") + '" style="grid-template-columns:1.6em repeat(' + tk + ',minmax(0,1fr))">' + (t.chh && t.chh.length === tk ? "<div></div>" + t.chh.map(function (x) { return '<div class="qth">' + te(x) + "</div>"; }).join("") : "") +
+              ch.map(function (c, i) { return "<div class=\"qtn\">" + CIR[i] + "</div>" + c.split("\t").map(function (x) { return "<div>" + te(x) + "</div>"; }).join(""); }).join("") + "</div>";
           }
-          else if (it.nc && ch.length === it.nc) h += '<div class="qc" style="grid-template-columns:repeat(' + choiceCols(ch, g) + ',minmax(0,1fr))">' + ch.map(function (c, i) { return "<div>" + CIR[i] + " " + em(c).replace(/\n/g, "<br>") + "</div>"; }).join("") + "</div>";
+          else if (it.nc && ch.length === it.nc) h += '<div class="qc" style="grid-template-columns:repeat(' + choiceCols(ch, g) + ',minmax(0,1fr))">' + ch.map(function (c, i) { return "<div>" + CIR[i] + " " + te(c).replace(/\n/g, "<br>") + "</div>"; }).join("") + "</div>";
           else if (!it.nc) h += '<div class="wr"></div>';
         } else if (o.gimg && o.gimg.ok) {
           /* v144: 글자로 옮기지 못한 공무원 문항 — 원래 번호를 지운 그림 위에 시험지 번호를 얹는다 */
@@ -429,7 +459,7 @@
       var w = f;
       if (brk) {
         w = f.lastElementChild;
-        if (!(w && w.classList.contains("kbk") && w.dataset.b === brk.id)) { var wasB = [].some.call(area.querySelectorAll(".kbk"), function (x) { return x.dataset.b === brk.id; }); w = el('<div class="kbk kbk-' + (brk.side === "R" ? "r" : "l") + (wasB ? " ot" : "") + '"><span class="kbk-lab">' + (/^[㉠-㉮]$/.test(brk.l) ? brk.l : "[" + brk.l + "]") + "</span></div>"); w.dataset.b = brk.id; f.appendChild(w); }
+        if (!(w && w.classList.contains("kbk") && w.dataset.b === brk.id)) { var wasB = [].some.call(area.querySelectorAll(".kbk"), function (x) { return x.dataset.b === brk.id; }); w = el('<div class="kbk kbk-' + (brk.side === "R" ? "r" : "l") + (wasB ? " ot" : "") + '"><span class="kbk-lab">' + (/^[㉠-㉮ⓐ-ⓩ]$|^[\[(]/.test(brk.l) ? esc(brk.l) : "[" + brk.l + "]") + "</span></div>"); w.dataset.b = brk.id; f.appendChild(w); }
       }
       w.appendChild(node);
       return function () { w.removeChild(node); if (w !== f && w.children.length <= 1) w.remove(); if (!f.children.length) f.remove(); };
@@ -504,20 +534,24 @@
     (A.items || []).forEach(function (it) { var t = txOf(it); if (t && !seenT[t.kind + ":" + t.e]) { seenT[t.kind + ":" + t.e] = 1; txs.push(t); } });
     if (txs.length && !A._txt && !A._gmOff) {
       A._txt = {};
-      Promise.all(txs.map(function (t) { return fetch(TXB + t.kind + "/" + t.e + ".json?v=148").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { A._txt[t.kind + ":" + t.e] = d; }, function () {}); })).then(function () { open(A, opt); });
+      Promise.all(txs.map(function (t) { return fetch(TXB + t.kind + "/" + t.e + ".json?v=186").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { try { Object.defineProperty(d, "_b", { value: TXB + t.kind + "/" }); } catch (x) {} A._txt[t.kind + ":" + t.e] = d; }, function () {}); })).then(function () { open(A, opt); });
       return;
     }
     if (gms.length && !A._gmt && !A._gmOff) {
       A._gmt = {};
-      Promise.all(gms.map(function (e) { return fetch(GMT + e + ".json?v=152").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { A._gmt[e] = d; }, function () {}); })).then(function () { open(A, opt); });
+      Promise.all(gms.map(function (e) { return fetch(GMT + e + ".json?v=186").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { A._gmt[e] = d; }, function () {}); })).then(function () { open(A, opt); });
       return;
+    }
+    /* v186: 표·그림이 든 문항이 있으면 gmtext.js 를 먼저(예전 것이 떠 있으면 새로) 받는다 */
+    if ((gms.length || txs.length) && !A._gmOff && !(window.GMText && GMText.rb) && !A._gmj) {
+      A._gmj = 1; var gs = document.createElement("script"); gs.src = "/suneung-korean/js/gmtext.js?v=186"; gs.onload = gs.onerror = function () { open(A, opt); }; document.head.appendChild(gs); return;
     }
     opt = opt || {}; close();
     if (!document.getElementById("kp-css")) { var st = document.createElement("style"); st.id = "kp-css"; st.textContent = SHEET_CSS + "\n" + EXTRA; document.head.appendChild(st); }
     /* v145: 글꼴은 하나 — KMA Serif(본명조)·KMA Sans(본고딕), 사이트에 올린 글꼴 파일. 컴퓨터마다 다른 글꼴로 찍히지 않게 */
     if (!document.getElementById("kma-font")) { var lk = document.createElement("link"); lk.id = "kma-font"; lk.rel = "stylesheet"; lk.href = "/suneung-korean/fonts/kma/kma.css?v=150"; document.head.appendChild(lk); }
     var items = A.items || [], sn = items.length > 0 && items.every(function (it) { var advImg = /^adv:(leet|im):/.test(it.k || "") && (it.q || []).length; if (advImg && !txOf(it)) return true;   /* v147: 글자 자료가 없는 LEET·임용 문항도 수능 양식에 그림으로(번호는 새로) */
-      var tx = txOf(it); if (tx) { var TT = A._txt && A._txt[tx.kind + ":" + tx.e], tq = TT && TT.q && TT.q[String(tx.n)]; return !!(tq && (tq.ask || tq.img)) || !!advImg; } if (it.gm) { var T = A._gmt && A._gmt[it.gm.e], q = T && T.q && T.q[String(it.gm.n)]; return !!(q && (q.ask || q.img)); } return /^sn:/.test(it.k) && it.txt && it.txt.ask; }), g = geom(sn), key = opt.key || null;
+      var tx = txOf(it); if (tx) { var TT = A._txt && A._txt[tx.kind + ":" + tx.e], tq = TT && TT.q && TT.q[String(tx.n)]; return !!(tq && (tq.ask || tq.img || hasX(tq))) || !!advImg; } if (it.gm) { var T = A._gmt && A._gmt[it.gm.e], q = T && T.q && T.q[String(it.gm.n)]; return !!(q && (q.ask || q.img || hasX(q))); } return /^sn:/.test(it.k) && it.txt && it.txt.ask; }), g = geom(sn), key = opt.key || null;
     var info = items.length + "문항" + (A.mode === "exam" && A.min ? " · 모의고사 " + A.min + "분" : "") + (A.due ? " · 마감 " + A.due : "");
     root = document.createElement("div"); root.className = "kma kp-root"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "인쇄 미리 보기");
     root.innerHTML = '<div class="kp-bar"><span><b>' + esc(A.title) + "</b> <small id=\"kpInfo\">" + esc(info) + '</small></span>' +
