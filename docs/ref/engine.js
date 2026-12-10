@@ -93,7 +93,10 @@ function setFig(on,scene,anchor){ const y=anchor?anchor.getBoundingClientRect().
   if(on){ cur=null; requestAnimationFrame(()=>{resize(); if(anchor){const mob=innerWidth<=900; const target=mob?($('stage').getBoundingClientRect().bottom+12):y; scrollBy(0,anchor.getBoundingClientRect().top-target);} if(scene) show(scene); else pick();}); }
   else if(anchor){ requestAnimationFrame(()=>scrollBy(0,anchor.getBoundingClientRect().top-y)); } }
 /* 문제를 다 푼 뒤에만 그림을 열 수 있음 (문제은행 채점 기록 = localStorage 'kbank-records-v1', 같은 사이트) */
-function solvedCount(){ let g=window.REF_ITEMS||[]; if(g.length&&!Array.isArray(g[0])) g=[g]; g=g.filter(x=>x.length); let rec={}; try{rec=JSON.parse(localStorage.getItem('kbank-records-v1')||'{}')||{};}catch(e){} if(!g.length) return [0,0];
+/* v183: 문제은행은 v135부터 풀이 기록을 아이디마다 따로 둔다('kbank-records-v1:<아이디>'). 같은 열쇠를 읽고, 예전 열쇠(로그인 전 기록)도 함께 본다 */
+function recKey(){ let u=''; try{u=(JSON.parse(localStorage.getItem('kma.s')||'null')||{}).id||'';}catch(e){} return 'kbank-records-v1'+(u?':'+u:''); }
+function readRec(){ const o={}; ['kbank-records-v1',recKey()].forEach(k=>{ try{ Object.assign(o,JSON.parse(localStorage.getItem(k)||'{}')||{}); }catch(e){} }); return o; }
+function solvedCount(){ let g=window.REF_ITEMS||[]; if(g.length&&!Array.isArray(g[0])) g=[g]; g=g.filter(x=>x.length); const rec=readRec(); if(!g.length) return [0,0];
   /* A·B형처럼 같은 지문이 여러 회차에 있으면 그중 한 회차의 문항을 다 풀면 열림 */
   const r=g.map(keys=>[keys.filter(k=>rec[k]&&rec[k].r).length, keys.length]); r.sort((a,b)=>(b[0]/b[1])-(a[0]/a[1])); return r[0]; }
 function gate(){ const [d,n]=solvedCount(), open=!n||d>=n; document.body.classList.toggle('locked',!open);
@@ -102,7 +105,7 @@ function gate(){ const [d,n]=solvedCount(), open=!n||d>=n; document.body.classLi
   return open; }
 R.start=function(o){ S=o.scenes; IMG=o.img||{}; if(o.c0)C0=hex(o.c0); if(o.c1)C1=hex(o.c1); R.setAcc(o.acc0||0);
   blocks=[...document.querySelectorAll('[data-scene]')];
-  gate(); addEventListener('storage',e=>{ if(e.key==='kbank-records-v1') gate(); }); addEventListener('focus',gate);
+  gate(); addEventListener('storage',e=>{ if(!e.key||e.key.indexOf('kbank-records-v1')===0) gate(); }); addEventListener('focus',gate);
   blocks.forEach(b=>{const bt=document.createElement('button'); bt.type='button'; bt.className='figbtn'; bt.textContent='그림으로 보기'; bt.setAttribute('aria-label',(b.querySelector('.no')||{}).textContent+' 그림으로 보기'); bt.onclick=()=>{ if(!gate()){ $('gate').scrollIntoView({block:'center',behavior:R.RM?'auto':'smooth'}); return; } if(document.body.classList.contains('fig')){show(b.dataset.scene);} else setFig(true,b.dataset.scene,b);}; (b.querySelector('.figslot')||b).appendChild(bt);});
   $('tog').onclick=()=>{ if(!gate()){ $('gate').scrollIntoView({block:'center',behavior:R.RM?'auto':'smooth'}); return; } const on=!document.body.classList.contains('fig'); const vis=blocks.find(b=>b.getBoundingClientRect().bottom>80)||blocks[0]; setFig(on,null,vis);};
   $('close').onclick=()=>{const vis=blocks.find(b=>b.getBoundingClientRect().bottom>(innerWidth<=900?$('stage').getBoundingClientRect().bottom:80))||blocks[0]; setFig(false,null,vis);};
