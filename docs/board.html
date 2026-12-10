@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="/suneung-korean/js/gate.js?v=104"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>질문 게시판 · 국어의 모든 것</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:"OldHangulSans";font-weight:400;font-display:swap;src:url(fonts/oh-sans.woff) format("woff");unicode-range:U+1100-11FF,U+A960-A97F,U+D7B0-D7FF,U+302E-302F,U+3165-318E}
+@font-face{font-family:"YongbiTitle";font-weight:400 800;font-display:swap;src:url(fonts/oh-nanum.woff) format("woff")}
+/* v91 시안 — 조선 백자 */
+:root{--bg:#FEFEFD;--surface:#FFFFFF;--line:#E7E7E4;--line-strong:#D2D2CD;--text:#262625;--sub:#62625E;--faint:#9A9A95;--brand:#2F4F7F;
+  --sans:"OldHangulSans","Pretendard Variable","Pretendard","Noto Sans KR","Noto Sans TC",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --title:"YongbiTitle","Noto Serif KR","Noto Serif TC","Batang",serif;--serif:"Noto Serif KR","Noto Serif TC","AppleMyungjo","Batang",serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;line-height:1.6}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.old{font-family:var(--title);font-weight:400}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:58px;padding:0 clamp(20px,3.2vw,56px);background:rgba(254,254,253,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font-size:21px}
+.top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.top nav a{font-size:15px;font-weight:500;color:var(--sub);padding:6px 12px;white-space:nowrap}
+.top nav a:hover{color:var(--text)}
+.top nav a.dim{color:var(--faint);font-weight:400}
+html{word-break:keep-all;overflow-wrap:break-word}.top{padding-inline:12px}
+@media (max-width:640px){.top{flex-direction:column;align-items:flex-start;gap:2px;padding-block:8px}.top nav{margin-left:-12px;max-width:100%}}
+</style>
+<link rel="stylesheet" href="css/board.css?v=190">
+</head>
+<body>
+<header class="top"><span class="crumb"><a href="/suneung-korean/">국어의 모든 것</a><i aria-hidden="true">›</i><a class="here" href="board.html" aria-current="page">질문 게시판</a></span>
+<nav aria-label="바로 가기"><span data-kma-tnav></span></nav></header>
+<main class="wrap" id="qmain"></main>
+<script src="js/account.js?v=191"></script>
+<script src="js/board.js?v=190"></script>
+</body>
+</html>
