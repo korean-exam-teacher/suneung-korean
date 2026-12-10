@@ -5,7 +5,7 @@
    GMText.q(자료, 번호) → {ask, fig, body, ch[]}|null (그림으로만 있는 문항은 {img}) · GMText.ind(html) 문단 들여쓰기 */
 (function () {
   if (window.GMText) return;
-  var B = "/advanced-korean/gm/t/", V = "186", C = {}, P = {}, BASE = { gm: B, psat: "/advanced-korean/tx/psat/", leet: "/advanced-korean/tx/leet/" };
+  var B = "/advanced-korean/gm/t/", V = "191", C = {}, P = {}, BASE = { gm: B, psat: "/advanced-korean/tx/psat/", leet: "/advanced-korean/tx/leet/" };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   /* 표시 글자(U+FDD0~7: 밑줄·글자 상자·굵게·고딕) → 태그. account.js mkh 와 같은 규칙(그 파일이 늦게 읽혀도 되도록 여기에 따로 둔다) */
   function em(s) {
@@ -60,14 +60,16 @@
      칸 = 글 또는 {s|b, rs, cs, a:"l"|"c"|"r"} · {t:"brk", d:"L"|"R", l:"[A]", b:[덩이]} 옆 꺾쇠 · {t:"fig", s:그림 주소, c:[x0,y0,x1,y1], W, H, dpi} 원본 그림에서 그림 부분만 잘라 보임.
      pr = 1 이면 인쇄(asgprint)의 상자·문단 이름표(qb·qbl·qbt·pp)로 */
   function plain(s) { return String(s).replace(/[﷐-﷗]/g, "").trim(); }
-  function mth(s) {   /* 수식 표시: ⟦_아래⟧ ⟦^위⟧ ⟦/분자|분모⟧ ⟦-윗줄⟧ ⟦√근호⟧ ⟦{중괄호 줄|줄⟧ ⟦X⟧빗금 친 칸 ⟦D⟧대각선 칸 ⟦r⟧오른쪽 줄 */
+  function mth(s) {   /* 수식 표시: ⟦_아래⟧ ⟦^위⟧ ⟦/분자|분모⟧ ⟦-윗줄⟧ ⟦√근호⟧ ⟦{중괄호 줄|줄⟧ ⟦X⟧빗금 친 칸 ⟦D⟧대각선 칸 ⟦G⟧회색 칸 ⟦O⟧⟦B⟧글 속 둥근·네모 상자 ⟦r⟧오른쪽 줄 */
     var h = em(s), k = 0, p;
     do { p = h; h = h.replace(/⟦([_^√-])([^⟦⟧]*)⟧/g, function (m, t, x) { return t === "_" ? "<sub>" + x + "</sub>" : t === "^" ? "<sup>" + x + "</sup>" : (t === "√" ? "√" : "") + '<span class="gmx-ov">' + x + "</span>"; })
       .replace(/⟦\/([^⟦⟧|]*)\|([^⟦⟧|]*)⟧/g, '<span class="gmx-fr"><span>$1</span><span>$2</span></span>'); } while (h !== p && ++k < 6);
     h = h.replace(/⟦\{([^⟦⟧]*)⟧/g, function (m, x) { return '<span class="gmx-bc">' + x.split("|").join("<br>") + "</span>"; });
     h = h.replace(/⟦X⟧/g, '<svg class="gmx-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg>');   /* 빗금 친 빈칸 */
     h = h.replace(/⟦D⟧/g, '<svg class="gmx-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L100 100" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg>');   /* 대각선 하나 그은 칸 */
-    return h.replace(/\n?⟦r⟧([^\n]*)/g, '<span class="gmx-rl">$1</span>').replace(/\n/g, "<br>");
+    h = h.replace(/⟦G⟧/g, '<svg class="gmx-x g" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1V1H0z" fill="#d4d4d4"/></svg>');   /* 회색 칸 */
+    h = h.replace(/⟦([OB])⟧/g, function (m, x) { return '<span class="gmx-sh" style="display:inline-block;width:1.9em;height:.95em;border:1px solid currentColor;vertical-align:-.12em' + (x === "O" ? ";border-radius:.35em" : "") + '"></span>'; });   /* 글 속 도형 상자 */
+    return h.replace(/\n?⟦r⟧([^\n]*)\n?/g, '<span class="gmx-rl">$1</span>').replace(/\n/g, "<br>");
   }
   function cropH(T, f) {
     var c = f.c || [0, 0, f.W, f.H], w = c[2] - c[0], h = c[3] - c[1], we = w * 72 / (f.dpi || T.dpi || 200) / (T.pt || 10);
@@ -80,7 +82,7 @@
       if (b.t === "p") return '<div class="' + (pr ? "pp" : "gmx-bp") + (b.a || NOIND.test(p) || /^[*＊]/.test(p) || p.length < 20 ? " ni" : "") + (b.a ? " gmx-a" + b.a : "") + '">' + mth(String(b.s).trim()) + "</div>";
       if (b.t === "poem") return '<div class="gmx-pm">' + mth(b.s) + "</div>";
       if (b.t === "fig") return cropH(T, b);
-      if (b.t === "brk") return '<div class="gmx-brk' + (b.d === "R" ? " r" : "") + '"><span class="gmx-brl">' + esc(b.l) + "</span>" + rb(T, b.b, pr) + "</div>";
+      if (b.t === "brk") return '<div class="gmx-brk' + (b.d === "R" ? " r" : "") + (b.o || !/^[\[(㉠-㉾]/.test(b.l || "") ? " sd" : "") + '"><span class="gmx-brl">' + esc(b.l) + "</span>" + rb(T, b.b, pr) + "</div>";
       if (b.t === "box") { var k = pr ? ["qb", "qbl", "qbt"] : ["gmx-qb", "gmx-qbl", "gmx-qbt"];
         return '<div class="' + k[0] + " par" + (b.lab ? " lab" : "") + '">' + (b.lab ? '<div class="' + k[1] + '">' + esc(b.lab) + "</div>" : "") + '<div class="' + k[2] + '">' + rb(T, b.b, pr) + "</div></div>"; }
       if (b.t === "tb") { var tw = b.w ? b.w.reduce(function (x, y) { return x + y; }, 0) : 0;
@@ -130,10 +132,11 @@
     ".gmx-qbt{white-space:pre-wrap;text-align:justify}.gmx-qb.par .gmx-qbt{white-space:normal}.gmx-bp{text-indent:.6em}.gmx-bp.ni{text-indent:0}" +
     ".gmx-rl{display:block;text-align:right}.gmx-bc{display:inline-block;vertical-align:middle;line-height:1.25;padding:0 .5em;margin:0 .2em;text-align:center;text-indent:0;position:relative}.gmx-bc:before,.gmx-bc:after{content:'{';position:absolute;top:50%;left:0;font-weight:300;line-height:1;transform:translateY(-54%) scaleY(3.4)}.gmx-bc:after{content:'}';left:auto;right:0}" +
     ".gmx-qb .gmx-qb,.qb .qb{margin:.5em 0}.gmx-qb .gmx-qb.lab,.qb .qb.lab{margin-top:1em}.gmx-ar{text-align:right}.gmx-ac{text-align:center}.gmx-ah{font-weight:700}.gmx-pm{white-space:pre-wrap;text-align:left;text-indent:0}" +
-    ".gmx-tb{border-collapse:collapse;width:100%;margin:.6em 0;line-height:1.5;text-indent:0}.gmx-x{position:absolute;left:0;top:0;width:100%;height:100%}.gmx-tb td{position:relative;border:1px solid currentColor;padding:.25em .45em;vertical-align:middle}.gmx-tb td.nw{white-space:nowrap}.gmx-tb td .pp,.gmx-tb td .gmx-bp{text-align:left}.gmx-tb td.ac{text-align:center}.gmx-tb td.al{text-align:left}.gmx-tb td.ar{text-align:right}.gmx-tb.nb>tbody>tr>td{border:0;padding:0 .3em 0 0}.gmx-tb.nb{margin:0}" +
+    ".gmx-tb{border-collapse:collapse;width:100%;margin:.6em 0;line-height:1.5;text-indent:0}.gmx-x{position:absolute;left:0;top:0;width:100%;height:100%}.gmx-x.g{z-index:-1}.gmx-tb td{position:relative;z-index:0;border:1px solid currentColor;padding:.25em .45em;vertical-align:middle}.gmx-tb td.nw{white-space:nowrap}.gmx-tb td .pp,.gmx-tb td .gmx-bp{text-align:left}.gmx-tb td.ac{text-align:center}.gmx-tb td.al{text-align:left}.gmx-tb td.ar{text-align:right}.gmx-tb.nb>tbody>tr>td{border:0;padding:0 .3em 0 0}.gmx-tb.nb{margin:0}" +
     ".gmx-crop{position:relative;overflow:hidden;max-width:100%;margin:.5em auto}.gmx-crop img{position:absolute!important;max-width:none!important;height:auto!important;margin:0!important}" +
     ".gmx-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.9em;margin:0 .15em;text-indent:0}.gmx-fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}.gmx-ov{text-decoration:overline}.gmx sub,.gmx sup,.gmx-q sub,.gmx-q sup,.sheet sub,.sheet sup{font-size:.7em;line-height:0}" +
-    ".gmx-brk{position:relative;padding-left:2.4em}.gmx-brk.r{padding:0 2.4em 0 0}.gmx-brk::before{content:\"\";position:absolute;left:1.7em;top:.3em;bottom:.3em;width:.4em;border:1px solid currentColor;border-right:0}.gmx-brk.r::before{left:auto;right:1.7em;border:1px solid currentColor;border-left:0}.gmx-brl{position:absolute;left:0;top:50%;transform:translateY(-50%);line-height:1;white-space:nowrap;text-indent:0;letter-spacing:0}.gmx-brk.r .gmx-brl{left:auto;right:0}" +
+    ".gmx-brk{position:relative;padding-left:2.5em}.gmx-brk.r{padding:0 2.5em 0 0}.gmx-brl{position:absolute;left:0;top:.3em;bottom:.3em;width:1.9em;display:flex;flex-direction:column;align-items:center;gap:.2em;line-height:1;white-space:nowrap;text-indent:0;letter-spacing:0}.gmx-brk.r>.gmx-brl{left:auto;right:0}.gmx-brl::before,.gmx-brl::after{content:\"\";flex:1 1 0;min-height:.3em;width:50%;box-sizing:border-box;align-self:flex-end;border-left:1px solid currentColor}.gmx-brl::before{border-top:1px solid currentColor}.gmx-brl::after{border-bottom:1px solid currentColor}.gmx-brk.r>.gmx-brl::before,.gmx-brk.r>.gmx-brl::after{align-self:flex-start;border-left:0;border-right:1px solid currentColor}" +
+    ".gmx-brk.sd{padding-left:3em}.gmx-brk.sd>.gmx-brl{flex-direction:row;justify-content:flex-end;width:2.7em}.gmx-brk.sd>.gmx-brl::before{content:none}.gmx-brk.sd>.gmx-brl::after{flex:none;align-self:stretch;width:.5em;border-top:1px solid currentColor}" +   /* 이름이 [가]·㉠ 꼴이 아니거나 o:1 이면 이어진 꺾쇠 왼쪽에 이름(원본 모양) */
     ".gmx-tr{flex:1;display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:0 1em;text-align:center}.gmx-tr.tl{text-align:left}" +
     ".gmx-chh{display:flex;gap:10px;padding:0 15px;margin:10px 0 -4px;font-family:\"KMA Serif\",\"Noto Serif KR\",serif;font-size:16px;letter-spacing:-.02em}.gmx-chh .c{visibility:hidden}" +
     ".gmx .gt,.gmx-q .gt{font-family:\"KMA Sans\",\"Noto Sans KR\",\"Noto Sans CJK KR\",sans-serif;font-weight:500}" +
