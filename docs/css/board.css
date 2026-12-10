@@ -123,3 +123,5 @@
   .cv .in{padding:18px}
 }
 @media (prefers-reduced-motion:reduce){.ct tr.new td{animation:none}}
+/* 메뉴가 많은 선생님 화면에서 사이트 이름이 두 줄로 꺾이지 않게 */
+.top>.brand{white-space:nowrap;flex:none}.top>nav{min-width:0}
