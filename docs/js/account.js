@@ -57,7 +57,7 @@
     function cl() { return (u ? "</u>" : "") + (d ? "</b>" : "") + (g ? "</span>" : ""); }
     for (i = 0; i < h.length; i++) { k = h.charCodeAt(i);
       if (k < 0xFDD0 || k > 0xFDD7) { out += h.charAt(i); continue; }
-      if (k === 0xFDD2 || k === 0xFDD3) { if ((k === 0xFDD2) === !!box) continue; out += cl() + (k === 0xFDD2 ? '<span class="bx">' : "</span>") + op(); box = k === 0xFDD2 ? 1 : 0; continue; }
+      if (k === 0xFDD2 || k === 0xFDD3) { if ((k === 0xFDD2) === !!box) continue; out += cl() + (k === 0xFDD2 ? (/^\u3000+\S{0,4}\u3000*\uFDD3/.test(h.substr(i + 1, 60)) ? '<span class="bx bk">' : '<span class="bx">') : "</span>") + op(); box = k === 0xFDD2 ? 1 : 0; continue; }
       nu = k === 0xFDD0 ? 1 : k === 0xFDD1 ? 0 : u; nd = k === 0xFDD4 ? 1 : k === 0xFDD5 ? 0 : d; ng = k === 0xFDD6 ? 1 : k === 0xFDD7 ? 0 : g;
       if (nu === u && nd === d && ng === g) continue;
       out += cl(); u = nu; d = nd; g = ng; out += op(); }
