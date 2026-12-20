@@ -1499,7 +1499,7 @@
         if (!r.ok) { document.getElementById("kmaM").textContent = r.msg || "내지 못했어요."; return; }
         box().innerHTML = '<h2 id="kmaH">냈어요</h2><p class="s">학생들이 로그인하면 오른쪽 아래 단추에 과제가 보여요. 제출 현황은 첫 화면 위쪽 ‘과제’에서 볼 수 있어요.</p><div class="row"><a class="btn pri" href="/suneung-korean/teacher.html#asg">제출 현황 보기</a><button class="btn" type="button" id="kmaX">닫기</button></div>';
         document.getElementById("kmaX").onclick = closePanel;
-      });
+      }).catch(function (e) { b.disabled = false; document.getElementById("kmaM").textContent = (e && e.message) || "내지 못했어요. 다시 눌러 주세요."; });   /* v196 */
     };
   }
 
