@@ -129,3 +129,10 @@
 .ctp{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:0 0 18px}.ctp a{display:grid;gap:2px;background:var(--surface);border:1px dashed var(--line-strong,var(--line));border-radius:14px;padding:14px 16px}.ctp a:hover{border-color:var(--brand)}.ctp a small{color:var(--sub);font-size:13px}
 .ctp.sm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:0 0 12px}.ctp.sm a{padding:10px 12px}
 .cth{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--soft,#f4f2ee)}.cth span{font-size:13px;font-weight:700;color:var(--sub)}.cth select,.cth input{flex:1;font-weight:700}
+/* v197: 과제방 — 과제 내용·첨부파일 */
+.cf textarea#cBody{width:100%;min-height:130px;line-height:1.6}
+.cfi{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 14px}.cfi>span{font-weight:700;font-size:14px}.cfi small{font-weight:400;color:var(--sub)}
+.cfi label.qbtn{cursor:pointer}.cfi ul{flex-basis:100%;list-style:none;margin:0;padding:0;display:grid;gap:6px}.cfi li{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.cfi li small{color:var(--sub)}.cfi li .x{margin-left:auto}
+.cqh{font-size:15px;margin:6px 0 8px}.cqh small{font-weight:400;font-size:13px;color:var(--sub)}
+.cbd{margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.cbd summary{cursor:pointer;font-weight:700}.cbd .qx{white-space:pre-wrap}
+.qb-e.sm{padding:14px;font-size:14px}

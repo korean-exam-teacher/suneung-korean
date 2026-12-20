@@ -106,7 +106,7 @@ select.cadd{width:92px;padding:4px 6px;font-size:13px;color:var(--sub)}
 <body>
 <header class="top"><span class="crumb"><a class="brand" href="/suneung-korean/">국어의 모든 것</a><i aria-hidden="true">›</i><a class="brand here" href="teacher.html" aria-current="page">선생님 화면</a></span><nav id="nav" hidden><a class="home" href="/suneung-korean/">처음 화면</a><button type="button" data-v="st" class="on">학생 현황</button><button type="button" data-v="asg">과제</button><button type="button" data-v="rs">응답률</button><button type="button" data-v="nt">공지</button><button type="button" data-v="adm" id="admTab" hidden>선생님 관리</button><button type="button" id="out">로그아웃</button></nav></header>
 <main class="wrap" id="main"></main>
-<script src="js/account.js?v=196" data-noui></script>
+<script src="js/account.js?v=197" data-noui></script>
 <script>
 (function(){
 /* account.js 와 같은 서버 주소를 쓴다 */
@@ -328,7 +328,7 @@ function asgView(){
     var X=a.mode==='exam', going=X?aud.filter(function(r){ return !r.sub[a.id]&&r.ex&&r.ex[a.id]; }):[];
     var mine=ADM||a.by===(D.me&&D.me.uid), ed=EDIT===a.id;
     return '<div class="asg'+(SEL[a.id]?' sel':'')+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div style="display:flex;gap:10px;align-items:flex-start">'+(ADM?'<input type="checkbox" class="asel" data-sel="'+esc(a.id)+'"'+(SEL[a.id]?' checked':'')+' aria-label="이 과제 고르기">':'')+'<div><div class="thtag">'+esc(thOf(a))+'</div>'+
-      (ed?'<div class="ed"><input type="text" id="edT" maxlength="60" value="'+esc(a.title)+'" aria-label="제목">'+thSel('edTh',thOf(a))+'<button class="btn sm pri" type="button" id="edOk">저장</button><button class="btn sm" type="button" id="edNo">취소</button><span class="msg" id="edMsg" style="margin:0"></span></div>':'<h3>'+esc(a.title)+(X?' <span class="tag">모의고사 '+a.min+'분</span>':'')+(mine?' <button class="lnk" type="button" data-ed="'+esc(a.id)+'" style="font-size:13px">고치기</button>':'')+'</h3>')+'<div class="meta">'+(a.kind==='form'?'제출방':a.items.length+'문항')+' · '+(a.cls?esc(a.cls):'모든 학생')+(a.due?' · 마감 '+esc(a.due):'')+' · 낸 날 '+day(a.created)+'</div></div></div>'+
+      (ed?'<div class="ed"><input type="text" id="edT" maxlength="60" value="'+esc(a.title)+'" aria-label="제목">'+thSel('edTh',thOf(a))+'<button class="btn sm pri" type="button" id="edOk">저장</button><button class="btn sm" type="button" id="edNo">취소</button><span class="msg" id="edMsg" style="margin:0"></span></div>':'<h3>'+esc(a.title)+(X?' <span class="tag">모의고사 '+a.min+'분</span>':'')+(mine?' <button class="lnk" type="button" data-ed="'+esc(a.id)+'" style="font-size:13px">고치기</button>':'')+'</h3>')+'<div class="meta">'+(a.kind==='form'?'과제방'+((a.files||[]).length?' · 첨부 '+a.files.length+'개':''):a.items.length+'문항')+' · '+(a.cls?esc(a.cls):'모든 학생')+(a.due?' · 마감 '+esc(a.due):'')+' · 낸 날 '+day(a.created)+'</div></div></div>'+
       '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm" href="/suneung-korean/#asg='+esc(a.id)+'" title="학생이 보는 과제 화면을 그대로 열어요. 수업을 열면 학생 화면에도 같이 떠요." style="text-decoration:none">함께 풀기</a>'+(a.kind==='seo'?'<a class="btn sm" href="/seonsul-korean/#/g/'+esc(a.id)+'" title="채점 기준표로 채점하는 화면(서·논술형)" style="text-decoration:none">기준표로 채점</a>':'')+(a.kind==='form'?'<a class="btn sm pri" href="collect.html#f='+esc(a.id)+'" style="text-decoration:none">모은 표 보기</a>':'<button class="btn sm" type="button" data-pr="'+esc(a.id)+'">인쇄</button><button class="btn sm" type="button" data-rs="'+esc(a.id)+'">'+(RSOPEN===a.id?'응답률 닫기':'문항별 응답률')+'</button>')+'<button class="btn sm" type="button" data-del="'+esc(a.id)+'">지우기</button></span></div>'+
       '<div class="meta" style="margin-top:8px">제출 <b>'+done.length+'/'+aud.length+'</b> · 평균 '+avg+(going.length?' · 푸는 중: '+going.map(function(r){return esc(r.name||r.id);}).join(', '):'')+(aud.length>done.length+going.length?' · 아직: '+aud.filter(function(r){return !r.sub[a.id]&&going.indexOf(r)<0;}).map(function(r){return esc(r.name||r.id);}).join(', '):'')+'</div>'+
       (RSOPEN===a.id?rsTable(rsOfAsg(a),true):'')+
@@ -402,14 +402,12 @@ var PICK=[
     ['학력평가','고1~고3 학력평가 시험지',{u:'#/assign/practice'}],
     ['학습지(활동지)','성취기준별 학습지를 과제로',{mkc:'ws'}],
     ['기초학력','영역별·따라잡기 단원',{u:'#/assign/basic'}],
-    ['최소 성취수준 보장지도','공통국어1·2 성취기준별 개념·문제',{u:'#/assign/mas'}],
-    ['최소 성취수준 보충지도','대상 학생에게 다시 짚기 글·보충 문제',{u:'#/mas/remedy/1'}],
     ['담은 문항','개념 학습 화면에서 담아 둔 문항',{u:'#/set?asg=1'}]]],
   ['2단계 · 서·논술형',[['서·논술형','채점 기준표로 채점하는 평가',{h:'/seonsul-korean/'}]]],
   ['3단계 · 수능',[['수능','평가원 모의평가·수능 기출',{src:'sn'}]]],
   ['4단계 · 대학 논술',[['대학 논술','대학별 논술·약술형',{src:'non'}]]],
   ['5단계 · 공무원·PSAT·LEET·임용',[['공무원','공무원 국어 기출',{src:'gm'}],['PSAT','PSAT 언어논리',{src:'psat'}],['LEET','LEET 언어이해·추리논증',{src:'leet'}],['임용','중등교사 임용 국어',{src:'im'}]]],
-  ['제출방 · 학생에게 글·링크 받기',[['학습지 제출방','학습지 사진·파일 링크와 한 줄 소감',{h:'collect.html#new=ws'}],['소감문 제출방','긴 글(감상문·성찰문)',{h:'collect.html#new=essay'}],['활동 결과 제출방','모둠 결과물·발표 자료 링크',{h:'collect.html#new=link'}],['설문 제출방','고르기와 짧은 답',{h:'collect.html#new=poll'}],['직접 만들기','물음을 내가 정해요',{h:'collect.html#new'}]]]];
+  ['과제방 · 과제 내용과 첨부파일 나눠 주기',[['자료 나눠 주기','과제 내용과 첨부파일만 — 학생은 확인',{h:'collect.html#new=give'}],['학습지 과제방','학습지 파일 주고 결과 받기',{h:'collect.html#new=ws'}],['소감문 과제방','긴 글(감상문·성찰문)',{h:'collect.html#new=essay'}],['활동 결과 과제방','모둠 결과물·발표 자료 링크',{h:'collect.html#new=link'}],['설문 과제방','고르기와 짧은 답',{h:'collect.html#new=poll'}],['직접 만들기','내용·첨부파일·받을 것을 내가 정해요',{h:'collect.html#new'}]]]];
 function newView(){
   M.innerHTML='<p style="margin:0 0 6px"><button class="lnk" type="button" id="nwBack">← 과제 목록</button></p><h1>새 과제 만들기</h1><p class="sub">어떤 자료로 과제를 낼까요? 고르면 문항을 고르는 화면이 열리고, 마지막 창 맨 위에 과제 테마가 보여요. 테마와 제목은 그 자리에서 고칠 수 있어요.</p>'+
     PICK.map(function(g,gi){ return '<h2 style="font-size:15px;margin:18px 0 8px">'+esc(g[0])+'</h2><div class="pk">'+g[1].map(function(x,xi){ return '<button type="button" class="pk1" data-pk="'+gi+'.'+xi+'"><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></button>'; }).join('')+'</div>'; }).join('');

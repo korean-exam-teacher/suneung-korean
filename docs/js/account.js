@@ -48,7 +48,7 @@
   var ISADM = false, FB_VER = "10.12.5", FBP = null, AU = null, DB = null, ME = null, EV = null, TROWS = null;
   var IDRE = /^[0-9A-Za-z가-힣_.-]{2,12}$/;
   /* v193: 과제 테마 */
-  var THEMES = ["개념 학습", "학력평가", "기초학력", "최소 성취수준 보장지도", "서·논술형", "수능", "대학 논술", "공무원", "PSAT", "LEET", "임용", "제출방", "공무원반 과제"];
+  var THEMES = ["개념 학습", "학력평가", "기초학력", "서·논술형", "수능", "대학 논술", "공무원", "PSAT", "LEET", "임용", "과제방", "공무원반 과제"];   /* v197: 보장지도 뺌, 제출방 → 과제방 */
   var TH_OLD = 1797778800000, TH_GD = /^국어[12] (?:다지기|되짚기)·/;   /* 2026-12-21 0시(한국) 전에 낸, 테마 없는 과제 = 예전 과제 */
   function themeKey(k) {
     k = String(k || "");
@@ -63,7 +63,7 @@
     return "";
   }
   function themeAuto(items, cls, kind) {
-    if (kind === "seo") return "서·논술형"; if (kind === "form") return "제출방";
+    if (kind === "seo") return "서·논술형"; if (kind === "form") return "과제방";
     if (TH_GD.test(String(cls || ""))) return "최소 성취수준 보장지도";
     var n = {}, best = "", bn = 0;
     (items || []).forEach(function (x) { var t = themeKey(x && x.k); if (t) { n[t] = (n[t] || 0) + 1; if (n[t] > bn) { bn = n[t]; best = t; } } });
@@ -201,6 +201,31 @@
       document.head.appendChild(s);
     });
   }
+  /* v197: 과제방 첨부파일 — Firebase 저장소(Storage) 없이 파일을 700KB씩 잘라 notices/_<파일>_<n> 문서에 base64로 둔다.
+     notices 는 선생님만 쓰고 로그인한 사람이 읽는 곳(새 규칙이 필요 없음). 공지 목록은 orderBy("created")로 읽어 created 가 없는 이 조각들은 섞이지 않는다.
+     asg.files = [{id, name, size, type, n(조각 수)}] */
+  var FCH = 700000;
+  function b64(buf) { var s = "", u = new Uint8Array(buf); for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+  function fileUp(file, prog) {
+    if (!FBCFG) return Promise.reject(new Error("첨부파일은 실제 사이트에서만 올릴 수 있어요."));
+    return fbInit().then(function () { return file.arrayBuffer(); }).then(function (buf) {
+      var id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n = Math.max(1, Math.ceil(buf.byteLength / FCH)), i = 0;
+      function next() {
+        if (i >= n) return { id: id, name: String(file.name || "파일").slice(0, 120), size: buf.byteLength, type: String(file.type || "").slice(0, 100), n: n };
+        return DB.collection("notices").doc("_" + id + "_" + i).set({ d: b64(buf.slice(i * FCH, (i + 1) * FCH)), i: i, of: n, fid: id }).then(function () { i++; if (prog) prog(i / n); return next(); });
+      }
+      return next();
+    });
+  }
+  function fileGet(f) {
+    return fbInit().then(function () { var ps = []; for (var i = 0; i < f.n; i++) ps.push(DB.collection("notices").doc("_" + f.id + "_" + i).get()); return Promise.all(ps); }).then(function (ds) {
+      return new Blob(ds.map(function (d) { var s = atob((d.data() || {}).d || ""), u = new Uint8Array(s.length); for (var j = 0; j < s.length; j++) u[j] = s.charCodeAt(j); return u; }), { type: f.type || "application/octet-stream" });
+    });
+  }
+  function fileDel(f) { return fbInit().then(function () { var ps = []; for (var i = 0; i < (f.n || 0); i++) ps.push(DB.collection("notices").doc("_" + f.id + "_" + i).delete().catch(function () {})); return Promise.all(ps); }); }
+  function fileSave(f) { return fileGet(f).then(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = f.name || "파일"; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }); }
+  function fileSz(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(n / 1024)) + "KB"; }
+  function linkify(h) { return h.replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + "</a>"; }); }
   function fbInit() {
     if (FBP) return FBP;
     var base = "https://www.gstatic.com/firebasejs/" + FB_VER + "/";
@@ -521,7 +546,7 @@
         });
         return Object.keys(it).length ? statDoc().set({ it: it }, { merge: true }) : null;
       }).catch(function () { return null; });
-      return keep.then(function () {
+      return keep.then(function () { return DB.collection("asg").get().then(function (q) { var mine = [], used = {}; q.forEach(function (d) { (d.data().files || []).forEach(function (f) { if (d.id === aid) mine.push(f); else used[f.id] = 1; }); }); return Promise.all(mine.filter(function (f) { return !used[f.id]; }).map(fileDel)); }).catch(function () {}); }).then(function () {   /* v197: 첨부파일 조각도 */
         var wb = DB.batch(); ["asg", "asgKey", "subs"].forEach(function (c) { wb.delete(DB.collection(c).doc(aid)); });
         wb.delete(seoG(aid));   /* v180: 서·논술형 채점 자료도 함께 */
         return wb.commit();
@@ -809,6 +834,7 @@
     teacher: function () { return ss("kma.tpw") || ""; },
     role: function () { return ROLE || ""; },
     can: can,
+    fileUp: fileUp, fileGet: fileGet, fileDel: fileDel, fileSave: fileSave, fileSz: fileSz,   /* v197: 과제방 첨부파일 */
     fbApp: FBCFG ? function () { return fbInit().then(function () { return firebase.apps.filter(function (a) { return a.name === "kma"; })[0] || null; }); } : null,
     liveAsg: function (aid, ratio) { liveAsg(aid, ratio); },
     name: function () { return (SUM && SUM.name) || ""; },
@@ -860,6 +886,7 @@
     ".kma h2{font-size:21px;font-weight:700;margin:0 0 4px;letter-spacing:-.02em}.kma h3{font-size:15px;font-weight:700;margin:22px 0 8px}",
     ".kma p.s{color:var(--k-sub);font-size:13.5px;margin:0 0 16px;line-height:1.6}",
     ".kma label.f{display:block;font-size:13px;font-weight:600;color:var(--k-sub);margin:12px 0 6px}",
+    ".kma .kma-body{margin:14px 0 0;padding:14px 16px;border:1px solid var(--k-line,#e5e2da);border-radius:10px;white-space:pre-wrap;line-height:1.7;font-size:15.5px}.kma .kma-body a{color:var(--k-pri,#2a4a6b);text-decoration:underline;word-break:break-all}.kma .kma-files{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}.kma .kma-files b{font-size:13px;color:var(--k-sub);margin-right:4px}.kma .kma-files small{color:var(--k-sub);font-weight:400}",
     ".kma .kma-th{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--k-soft,#f3f1ec)}.kma .kma-th span{font-size:12px;font-weight:700;color:var(--k-sub);white-space:nowrap}.kma .kma-th input,.kma .kma-th select{flex:1;min-width:0;font-weight:700;padding:6px 8px}",
     ".kma input[type=text],.kma input[type=password],.kma input[type=date],.kma textarea{width:100%;box-sizing:border-box;border:1px solid var(--k-line);border-radius:10px;background:transparent;padding:11px 13px;font:inherit;font-size:15px;color:inherit}",
     ".kma textarea{min-height:120px;line-height:1.7;resize:vertical}",
@@ -1048,7 +1075,7 @@
     var adm = ROLE === "admin", T = "/suneung-korean/teacher.html";
     box().innerHTML = '<h2 id="kmaH">' + esc((SUM && SUM.name) || S.id) + ' <span class="tag done">' + (adm ? "관리자" : "선생님") + "</span></h2>" +
       '<p class="s">첫 화면 위쪽 메뉴에서도 열 수 있어요. 문제 화면에서는 담은 문제 옆 \'과제로 내기\' 단추로 바로 낼 수 있어요.</p>' +
-      '<div class="tl"><a href="' + T + '#st">학생 현황</a><a href="' + T + '#asg">과제</a><a href="' + T + '#rs">응답률</a><a href="' + T + '#nt">공지</a><a href="/suneung-korean/collect.html">제출방</a>' + (adm ? '<a href="' + T + '#adm">선생님 관리</a>' : "") + "</div>" +
+      '<div class="tl"><a href="' + T + '#st">학생 현황</a><a href="' + T + '#asg">과제</a><a href="' + T + '#rs">응답률</a><a href="' + T + '#nt">공지</a><a href="/suneung-korean/collect.html">과제방</a>' + (adm ? '<a href="' + T + '#adm">선생님 관리</a>' : "") + "</div>" +
       '<h3 style="margin:16px 0 0;font-size:15px">과제 함께 풀기</h3><p class="s" style="margin:2px 0 0">학생이 보는 과제 화면을 그대로 열어요. 수업을 열어 두면 학생 화면에도 같이 떠요.</p>' +
       (!ASG ? '<p class="s" style="margin-top:8px">불러오는 중…</p>' : ASG.length ? '<ul class="al" style="margin-top:8px;max-height:38vh;overflow:auto">' + ASG.slice().reverse().map(function (a) {
         return '<li><span><b>' + esc(a.title) + "</b><small>" + a.items.length + "문항 · " + esc(a.cls || "모든 학생") + (isExam(a) ? " · 모의고사 " + a.min + "분" : "") + '</small></span><button class="btn" type="button" data-a="' + esc(a.id) + '">함께 풀기</button></li>'; }).join("") + "</ul>" : '<p class="s" style="margin-top:8px">아직 낸 과제가 없어요.</p>') +
@@ -1128,7 +1155,7 @@
   var CUR = null, ANS = {}, TICK = null;
   /* v106: 모의고사 — 시작한 때부터 제한 시간이 흐르고, 끝나면 그때까지 고른 답을 제출한다 */
   /* v190: 과제물(kind:"form", collect.html 에서 냄) — 문항마다 ft: s 짧은 글, l 긴 글, u 링크, c 고르기(ch). 답은 모두 글자(nc:0)라 채점·응답률에는 들어가지 않는다 */
-  function cntOf(a) { return a.kind === "form" ? "제출방" : a.items.length + "문항"; }
+  function cntOf(a) { return a.kind === "form" ? "과제방" + ((a.files || []).length ? " · 첨부 " + a.files.length + "개" : "") : a.items.length + "문항"; }
   function formIn(it, v, ro) {
     var k = esc(it.k), d = ro ? " disabled" : "";
     if (it.ft === "c") return '<div class="chs" role="radiogroup" aria-label="' + esc(it.title) + '">' + (it.ch || []).map(function (c) { return '<label class="ch' + (v === c ? " sel" : "") + '"><input type="radio" name="' + k + '" data-w="' + k + '" value="' + esc(c) + '"' + (v === c ? " checked" : "") + d + ">" + esc(c) + "</label>"; }).join("") + "</div>";
@@ -1251,7 +1278,10 @@
     var h = '<div class="in"><div class="top"><div><b style="font-size:18px">' + esc(a.title) + '</b><div style="font-size:13px;color:var(--k-sub)">' + cntOf(a) + (exam ? " · 모의고사 " + a.min + "분" : "") + (a.due ? " · 마감 " + esc(a.due) : "") +
       (tv ? " · " + esc(a.cls || "모든 학생") + " · 선생님 보기(제출되지 않아요)" : done ? " · 제출함" + (a.done.n ? " " + a.done.sc + "/" + a.done.n : "") + (a._auto ? " · 시간이 끝나 자동으로 제출했어요" : "") : (exam ? " · 닫아도 시간은 계속 흘러요" : "")) + '</div></div>' +
       '<div style="display:flex;gap:8px;align-items:center">' + (tv ? '<button class="btn" type="button" id="kmaTK">' + (TSHOW ? "정답 숨기기" : "정답 보기") + "</button>" : "") + (!tv && exam && !done ? '<span class="tm' + (examLeft(a) <= 60000 ? " low" : "") + '" id="kmaTm" role="timer">남은 시간 ' + mmss(examLeft(a)) + "</span>" : "") + '' + (a.kind === "form" ? "" : '<button class="btn" type="button" id="kmaPr" title="종이에 풀 수 있게 인쇄(미리 보기)">인쇄</button>') + '<button class="btn" type="button" id="kmaRX">닫기</button></div></div>' +
-      (a.msg ? '<p class="s" style="margin:14px 0 0;white-space:pre-wrap">' + esc(a.msg) + "</p>" : "");
+      (a.msg ? '<p class="s" style="margin:14px 0 0;white-space:pre-wrap">' + esc(a.msg) + "</p>" : "") +
+      (a.body ? '<div class="kma-body">' + linkify(esc(a.body)) + "</div>" : "") +   /* v197: 과제방 — 과제 내용과 첨부파일 */
+      ((a.files || []).length ? '<div class="kma-files"><b>첨부파일</b>' + a.files.map(function (f, i) { return '<button class="btn" type="button" data-kf="' + i + '">' + esc(f.name) + " <small>" + fileSz(f.size || 0) + "</small></button>"; }).join("") + "</div>" : "") +
+      (a.kind === "form" && !(a.items || []).length ? '<p class="s" style="margin:12px 0 0">다 읽고 과제를 마쳤으면 아래 ‘확인했어요’를 눌러 주세요.</p>' : "");
     /* v127: 같은 지문의 문항을 한 묶음(.set)으로 — 지문은 .set-p(넓은 화면에서는 왼쪽 붙박이 칸), 문항은 .set-q. 지문이 없는 문항은 전처럼 가운데 한 줄 */
     var qHtml = function (it, n) {
       var v = ANS[it.k], ans = key[it.k];
@@ -1310,7 +1340,7 @@
     var leftOf = function () { return a.items.filter(function (it) { return it.nc ? !ANS[it.k] : !String(ANS[it.k] || "").trim(); }).length; }, left = leftOf();
     var leftT = function (l) { return a.kind === "form" ? (l ? "안 쓴 칸 " + l + "개" : "다 썼어요") : l ? "안 푼 문제 " + l + "개" : "다 풀었어요"; };
     h += '<div class="foot">' + (tv ? '<span style="font-size:14px;color:var(--k-sub)">' + (lc ? "수업 <b style=\"letter-spacing:2px;color:var(--k-ink)\">" + esc(lc) + "</b> · 학생 화면에도 이 과제가 떠 있어요" : "학생과 함께 보려면") + "</span>" + (lc ? "" : (can("live") && window.Live && Live.open ? '<button class="btn pri" type="button" id="kmaLv">학생 화면에 띄우기(수업 열기)</button>' : "")) + '<button class="btn" type="button" id="kmaRX2">닫기</button>' : done ? '<span style="font-size:14px">제출했어요' + (a.done.n ? " · " + a.done.sc + "/" + a.done.n + "점" : "") + '</span><button class="btn" type="button" id="kmaRX2">닫기</button>'
-      : '<span id="kmaLeft" style="font-size:14px;color:var(--k-sub)">' + leftT(left) + '</span><button class="btn pri" type="button" id="kmaSub">제출하기</button>') + '<span class="msg" id="kmaRM" role="alert" style="margin:0"></span></div>';
+      : '<span id="kmaLeft" style="font-size:14px;color:var(--k-sub)">' + (a.kind === "form" && !a.items.length ? "" : leftT(left)) + '</span><button class="btn pri" type="button" id="kmaSub">' + (a.kind === "form" && !a.items.length ? "확인했어요" : "제출하기") + "</button>") + '<span class="msg" id="kmaRM" role="alert" style="margin:0"></span></div>';
     var keepIn = {};   /* v127: 지문 칸 안에서 보던 자리(답을 고르면 화면을 다시 그리므로) */
     if (run._cur === a.id) [].forEach.call(run.querySelectorAll(".set-p[data-ls]"), function (e) { if (e.scrollTop) keepIn[e.getAttribute("data-ls")] = e.scrollTop; });
     run._cur = a.id; run._keepIn = keepIn;
@@ -1318,6 +1348,7 @@
     setTops(); keepBoxes();
     fillGm();
     document.getElementById("kmaRX").onclick = closeRun;
+    [].forEach.call(run.querySelectorAll("[data-kf]"), function (b) { b.onclick = function () { var f = a.files[+b.dataset.kf], t = b.innerHTML; b.disabled = true; b.textContent = "받는 중…"; fileSave(f).catch(function () { alert("파일을 받지 못했어요. 잠시 뒤 다시 눌러 주세요."); }).then(function () { b.disabled = false; b.innerHTML = t; }); }; });
     var pb = document.getElementById("kmaPr"); if (pb) pb.onclick = printRun;
     var x2 = document.getElementById("kmaRX2"); if (x2) x2.onclick = closeRun;
     var tk = document.getElementById("kmaTK"); if (tk) tk.onclick = function () { TSHOW = !TSHOW; var y = run.scrollTop; paintRun(); keepY(y); };
