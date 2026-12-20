@@ -1,4 +1,5 @@
-/* 국어의 모든 것 — 과제물 모으기 (v190, 선생님 화면 collect.html)
+/* 국어의 모든 것 — 제출방 (v190 과제물 모으기 → v195 제출방, 선생님 화면 collect.html)
+ * v195: 이름을 붙여 방을 만든다(학습지 제출방·소감문 제출방…). 주소 #new=ws|essay|link|poll 로 틀을 골라 연다. 과제 테마(asg.theme)도 정한다.
  * 선생님이 물음을 만들어 학급에 내고(asg/{과제}, kind:"form"), 학생은 '과제'에서 써서 낸다(account.js).
  * 낸 글은 subs/{과제} 문서 하나에 학생마다 쌓이고, 이 화면은 그 문서를 듣고 있어서 내는 대로 표에 나타난다.
  * 규칙은 보통 과제와 같다(새 규칙이 필요 없음). 문서 하나가 1MiB까지라 학급을 꼭 정하고, 한 사람 4,000자까지. */
@@ -14,7 +15,7 @@
   function inC(v, n) { return String(v || "").split("\n").map(function (x) { return x.trim(); }).indexOf(n) >= 0; }
   function late(a, s) { return !!(a.due && s && dayOf(s.at) > a.due); }
   function link(v) { return /^https?:\/\/\S+$/i.test(v) ? '<a href="' + esc(v) + '" target="_blank" rel="noopener noreferrer">' + esc(v) + "</a>" : esc(v); }
-  function note(t) { M.innerHTML = '<div class="qp-h"><h1>과제물 모으기</h1></div><p class="qb-e">' + esc(t) + "</p>"; }
+  function note(t) { M.innerHTML = '<div class="qp-h"><h1>제출방</h1></div><p class="qb-e">' + esc(t) + "</p>"; }
   function go(h) { if (location.hash === h) route(); else location.hash = h; }
 
   function start() {
@@ -51,16 +52,17 @@
     var dl = $("cv"); if (dl) dl.remove();
     var m = /^#f=(s\d+)$/.exec(location.hash), a = m && FORMS.filter(function (x) { return x.id === m[1]; })[0];
     if (a) return table(a);
-    if (location.hash === "#new") return make();
+    var nw = /^#new(?:=(\w+))?$/.exec(location.hash); if (nw) return make(nw[1]);
     home();
   }
 
-  /* ---------- 낸 과제물 ---------- */
+  /* ---------- 낸 제출방 ---------- */
   function home() {
-    M.innerHTML = '<div class="qp-h"><h1>과제물 모으기</h1><button class="qbtn pri" type="button" id="cN">새 과제물</button></div>' +
+    M.innerHTML = '<div class="qp-h"><div><h1>제출방</h1><span class="qw">학생에게 학습지 사진·소감문·링크를 받는 방이에요. 학생은 \'과제\'에서 써서 내고, 낸 것은 여기 표에 바로 모여요.</span></div><button class="qbtn pri" type="button" id="cN">＋ 제출방 만들기</button></div>' +
+      '<div class="ctp">' + Object.keys(TPL).map(function (k) { return '<a href="#new=' + k + '"><b>' + esc(TPL[k].t) + "</b><small>" + esc(TPL[k].d) + "</small></a>"; }).join("") + "</div>" +
       (FORMS.length ? '<div class="cl">' + FORMS.map(function (a) {
         return '<a href="#f=' + esc(a.id) + '"><b>' + esc(a.title) + "</b><small>" + esc(a.cls) + (a.due ? " · " + (+a.due.slice(5, 7)) + "." + (+a.due.slice(8)) + ".까지" : "") + '</small><em data-n="' + esc(a.id) + '">–</em></a>';
-      }).join("") + "</div>" : '<p class="qb-e">아직 낸 과제물이 없습니다.</p>');
+      }).join("") + "</div>" : '<p class="qb-e">아직 만든 제출방이 없습니다. 위에서 틀을 골라 만들어 보세요.</p>');
     $("cN").onclick = function () { COPY = null; go("#new"); };
     if (!FORMS.length) return;
     students().then(function (st) {
@@ -74,10 +76,21 @@
   }
 
   /* ---------- 만들기 ---------- */
-  function make() {
-    var c0 = COPY || {}, Q = COPY ? COPY.items.map(function (i) { return { t: i.title, f: i.ft, c: (i.ch || []).join("\n") }; }) : [{ t: "", f: "l", c: "" }];
-    M.innerHTML = '<div class="qp-h"><h1>새 과제물</h1><button class="qbtn" type="button" id="cX">목록</button></div><form class="cf" id="cF"><div class="g">' +
-      '<label>제목<input id="cT" maxlength="60" value="' + esc(c0.title || "") + '"></label>' +
+  /* v195: 제출방 틀 — 고르면 방 이름과 물음이 채워진다(모두 고칠 수 있음) */
+  var TPL = {
+    ws: { t: "학습지 제출방", d: "학습지 사진·파일 링크와 한 줄 소감", msg: "학습지를 사진으로 찍거나 파일로 올린 뒤 그 링크를 붙여 주세요.", q: [{ t: "학습지 사진·파일 링크", f: "u" }, { t: "어려웠던 점이나 알게 된 점 한 줄", f: "s" }] },
+    essay: { t: "소감문 제출방", d: "긴 글(감상문·성찰문)", msg: "", q: [{ t: "소감문", f: "l" }] },
+    link: { t: "활동 결과 제출방", d: "모둠 결과물·발표 자료 링크", msg: "", q: [{ t: "결과물 링크", f: "u" }, { t: "모둠 이름과 맡은 일", f: "s" }] },
+    poll: { t: "설문 제출방", d: "고르기와 짧은 답", msg: "", q: [{ t: "오늘 수업은 어땠나요?", f: "c", c: "잘 이해했다\n조금 어려웠다\n많이 어려웠다" }, { t: "더 알고 싶은 것", f: "s" }] }
+  };
+  function make(tp) {
+    var T0 = TPL[tp] || null;
+    var c0 = COPY || (T0 ? { title: T0.t, msg: T0.msg } : {}), Q = COPY ? COPY.items.map(function (i) { return { t: i.title, f: i.ft, c: (i.ch || []).join("\n") }; }) : T0 ? T0.q.map(function (x) { return { t: x.t, f: x.f, c: x.c || "" }; }) : [{ t: "", f: "l", c: "" }];
+    var th0 = (COPY && COPY.theme) || "제출방";
+    M.innerHTML = '<div class="qp-h"><h1>' + (T0 ? esc(T0.t) + " 만들기" : "제출방 만들기") + '</h1><button class="qbtn" type="button" id="cX">목록</button></div><form class="cf" id="cF">' +
+      '<p class="cth"><span>테마</span>' + (KMA.thSel ? KMA.thSel("cTh", th0) : '<input id="cTh" maxlength="20" value="' + esc(th0) + '">') + "</p>" +
+      (COPY || T0 ? "" : '<div class="ctp sm">' + Object.keys(TPL).map(function (k) { return '<a href="#new=' + k + '"><b>' + esc(TPL[k].t) + "</b></a>"; }).join("") + "</div>") + '<div class="g">' +
+      '<label>방 이름<input id="cT" maxlength="60" placeholder="예: 3단원 학습지 제출방" value="' + esc(c0.title || "") + '"></label>' +
       '<label>학급<select id="cC">' + (CLS.length ? CLS.map(function (n) { return "<option>" + esc(n) + "</option>"; }).join("") : '<option value="">학급이 없습니다</option>') + "</select></label>" +
       '<label>기한<input type="date" id="cD" min="' + dayOf() + '"></label></div>' +
       '<label>안내 말<input id="cG" maxlength="400" value="' + esc(c0.msg || "") + '"></label><div id="cQ" class="cqs"></div>' +
@@ -97,7 +110,7 @@
       if (focus) box.querySelector('[data-t="' + (Q.length - 1) + '"]').focus();
       $("cA").disabled = Q.length >= 20;
     }
-    paint(); $("cT").focus();
+    paint(); $("cT").focus(); if (KMA.thBind) KMA.thBind("cTh");
     $("cX").onclick = function () { go("#"); };
     $("cA").onclick = function () { Q.push({ t: "", f: "l", c: "" }); paint(true); };
     $("cF").onsubmit = function (e) {
@@ -114,7 +127,7 @@
       if (!$("cT").value.trim()) bad = "제목을 적어 주세요.";
       if (bad) return say(bad);
       var id = "s" + Date.now(), wb = DB.batch(), b = $("cGo"); b.disabled = true; say("");
-      wb.set(DB.collection("asg").doc(id), { title: $("cT").value.trim(), msg: $("cG").value.trim(), due: due, cls: cls, items: items, created: Date.now(), by: UID, byId: KMA.user() || "", kind: "form" });
+      wb.set(DB.collection("asg").doc(id), { title: $("cT").value.trim(), msg: $("cG").value.trim(), due: due, cls: cls, items: items, created: Date.now(), by: UID, byId: KMA.user() || "", kind: "form", theme: (($("cTh").value || "") === "__new" ? "" : $("cTh").value || "").trim().slice(0, 20) || "제출방" });
       wb.set(DB.collection("asgKey").doc(id), { key: {} });
       wb.commit().then(load).then(function () { go("#f=" + id); }).catch(function () { b.disabled = false; say("내지 못했습니다. 잠시 뒤 다시 눌러 주세요."); });
     };

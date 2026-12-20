@@ -48,7 +48,7 @@
   var ISADM = false, FB_VER = "10.12.5", FBP = null, AU = null, DB = null, ME = null, EV = null, TROWS = null;
   var IDRE = /^[0-9A-Za-z가-힣_.-]{2,12}$/;
   /* v193: 과제 테마 */
-  var THEMES = ["개념 학습", "학력평가", "기초학력", "최소 성취수준 보장지도", "서·논술형", "수능", "대학 논술", "공무원", "PSAT", "LEET", "임용", "과제물", "공무원반 과제"];
+  var THEMES = ["개념 학습", "학력평가", "기초학력", "최소 성취수준 보장지도", "서·논술형", "수능", "대학 논술", "공무원", "PSAT", "LEET", "임용", "제출방", "공무원반 과제"];
   var TH_OLD = 1797778800000, TH_GD = /^국어[12] (?:다지기|되짚기)·/;   /* 2026-12-21 0시(한국) 전에 낸, 테마 없는 과제 = 예전 과제 */
   function themeKey(k) {
     k = String(k || "");
@@ -63,7 +63,7 @@
     return "";
   }
   function themeAuto(items, cls, kind) {
-    if (kind === "seo") return "서·논술형"; if (kind === "form") return "과제물";
+    if (kind === "seo") return "서·논술형"; if (kind === "form") return "제출방";
     if (TH_GD.test(String(cls || ""))) return "최소 성취수준 보장지도";
     var n = {}, best = "", bn = 0;
     (items || []).forEach(function (x) { var t = themeKey(x && x.k); if (t) { n[t] = (n[t] || 0) + 1; if (n[t] > bn) { bn = n[t]; best = t; } } });
@@ -74,6 +74,23 @@
     var t = themeAuto(a.items, a.cls, a.kind);
     if ((a.created || 0) < TH_OLD && t !== "최소 성취수준 보장지도") return "공무원반 과제";
     return t;
+  }
+  var THL = null;   /* v195: 선생님이 만든 테마 목록(불러온 것) */
+  function themeList() { return call("themeGet", []).then(function (r) { THL = r && r.ok && r.list ? r.list : null; return THL || THEMES.slice(); }).catch(function () { return THL || THEMES.slice(); }); }
+  /* v195: 테마 고르기 칸 — 내 테마 목록 + '＋ 새 테마 만들기…'(이름을 적으면 목록에 더해 저장) */
+  function thOpts(val) { var L = (THL || THEMES).slice(); if (val && L.indexOf(val) < 0) L.unshift(val); return L.map(function (t) { return '<option' + (t === val ? " selected" : "") + ">" + esc(t) + "</option>"; }).join("") + '<option value="__new">＋ 새 테마 만들기…</option>'; }
+  function thSel(id, val, cls) { return '<select id="' + esc(id) + '" class="' + esc(cls || "") + '" aria-label="과제 테마" data-th0="' + esc(val || "") + '">' + thOpts(val) + "</select>"; }
+  function thBind(id) {
+    var el = document.getElementById(id); if (!el) return;
+    var last = el.value;
+    el.onchange = function () {
+      if (el.value !== "__new") { last = el.value; return; }
+      var n = themeClean(window.prompt("새 테마 이름을 적어 주세요. (예: 공무원반 개념 다지기)", "") || "");
+      if (!n) { el.value = last; return; }
+      var L = (THL || THEMES).slice(); if (L.indexOf(n) < 0) L.push(n);
+      THL = L; el.innerHTML = thOpts(n); el.value = n; last = n; call("themeSave", [ss("kma.tpw") || "fb", L]);
+    };
+    themeList().then(function () { var v = el.value === "__new" ? last : el.value; el.innerHTML = thOpts(v); el.value = v; });
   }
   function themeClean(t) { return String(t == null ? "" : t).replace(/\s+/g, " ").trim().slice(0, 20); }
   /* v121: 받지 못하면 1초·2.5초 뒤 다시(모두 3번) */
@@ -472,6 +489,12 @@
       wb.set(DB.collection("asgKey").doc(id), { key: key });
       return wb.commit().then(function () { return { ok: true, id: id }; });
     },
+    /* v195: 선생님이 만든 과제 테마 목록 — asgKey/_th_<uid> {list:[…]}. 없으면 기본 목록 */
+    themeGet: function () { return fbInit().then(function () { return DB.collection("asgKey").doc("_th_" + uid()).get(); }).then(function (d) { var l = (d.exists && (d.data() || {}).list) || null; return { ok: true, list: Array.isArray(l) ? l : null }; }); },
+    themeSave: function (pw, list) {
+      var seen = {}, l = (list || []).map(themeClean).filter(function (t) { if (!t || seen[t]) return false; seen[t] = 1; return true; }).slice(0, 60);
+      return fbInit().then(function () { return DB.collection("asgKey").doc("_th_" + uid()).set({ list: l, at: Date.now() }); }).then(function () { THL = l; return { ok: true, list: l }; });
+    },
     /* v193: 제목·테마 고치기 — 관리자는 모든 과제, 선생님은 자기가 낸 과제 */
     editSiteAssign: function (pw, aid, o) {
       aid = String(aid || ""); o = o || {}; if (!/^s\d{6,}$/.test(aid)) return Promise.resolve({ ok: false, msg: "없는 과제예요." });
@@ -799,7 +822,7 @@
     fav: FBCFG ? favApi("sn") : null,
     favOf: FBCFG ? function (ns) { ns = String(ns || "").replace(/[^a-z0-9]/g, ""); return ns ? favApi(ns) : null; } : null,
     gmExam: gmExam,
-    themes: function () { return THEMES.slice(); }, themeAuto: themeAuto, themeShow: themeShow, themeKey: themeKey,   /* v193 */
+    themes: function () { return (THL || THEMES).slice(); }, themeList: themeList, thSel: thSel, thBind: thBind, themeDefault: function () { return THEMES.slice(); }, themeAuto: themeAuto, themeShow: themeShow, themeKey: themeKey,   /* v193 */
     em: mkh, pasH: pasH, brkPrep: brkPrep, speakers: speakers, brkCss: BRKCSS, snm: snm, snApply: snApply, snPas: snPas   /* v125: 수능 글의 밑줄·글자 상자 */
   };
   /* v121: 그림을 받지 못했을 때 — 어느 화면이든 두 번 더 받아 보고(1초·3초 뒤), 과제의 공무원 문항 그림은 그래도 안 되면 회차 통째 파일에서 꺼내 온다 */
@@ -837,7 +860,7 @@
     ".kma h2{font-size:21px;font-weight:700;margin:0 0 4px;letter-spacing:-.02em}.kma h3{font-size:15px;font-weight:700;margin:22px 0 8px}",
     ".kma p.s{color:var(--k-sub);font-size:13.5px;margin:0 0 16px;line-height:1.6}",
     ".kma label.f{display:block;font-size:13px;font-weight:600;color:var(--k-sub);margin:12px 0 6px}",
-    ".kma .kma-th{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--k-soft,#f3f1ec)}.kma .kma-th span{font-size:12px;font-weight:700;color:var(--k-sub);white-space:nowrap}.kma .kma-th input{flex:1;min-width:0;font-weight:700;padding:6px 8px}",
+    ".kma .kma-th{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--k-soft,#f3f1ec)}.kma .kma-th span{font-size:12px;font-weight:700;color:var(--k-sub);white-space:nowrap}.kma .kma-th input,.kma .kma-th select{flex:1;min-width:0;font-weight:700;padding:6px 8px}",
     ".kma input[type=text],.kma input[type=password],.kma input[type=date],.kma textarea{width:100%;box-sizing:border-box;border:1px solid var(--k-line);border-radius:10px;background:transparent;padding:11px 13px;font:inherit;font-size:15px;color:inherit}",
     ".kma textarea{min-height:120px;line-height:1.7;resize:vertical}",
     ".kma .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}",
@@ -1025,7 +1048,7 @@
     var adm = ROLE === "admin", T = "/suneung-korean/teacher.html";
     box().innerHTML = '<h2 id="kmaH">' + esc((SUM && SUM.name) || S.id) + ' <span class="tag done">' + (adm ? "관리자" : "선생님") + "</span></h2>" +
       '<p class="s">첫 화면 위쪽 메뉴에서도 열 수 있어요. 문제 화면에서는 담은 문제 옆 \'과제로 내기\' 단추로 바로 낼 수 있어요.</p>' +
-      '<div class="tl"><a href="' + T + '#st">학생 현황</a><a href="' + T + '#asg">과제</a><a href="' + T + '#rs">응답률</a><a href="' + T + '#nt">공지</a><a href="/suneung-korean/collect.html">과제물 모으기</a>' + (adm ? '<a href="' + T + '#adm">선생님 관리</a>' : "") + "</div>" +
+      '<div class="tl"><a href="' + T + '#st">학생 현황</a><a href="' + T + '#asg">과제</a><a href="' + T + '#rs">응답률</a><a href="' + T + '#nt">공지</a><a href="/suneung-korean/collect.html">제출방</a>' + (adm ? '<a href="' + T + '#adm">선생님 관리</a>' : "") + "</div>" +
       '<h3 style="margin:16px 0 0;font-size:15px">과제 함께 풀기</h3><p class="s" style="margin:2px 0 0">학생이 보는 과제 화면을 그대로 열어요. 수업을 열어 두면 학생 화면에도 같이 떠요.</p>' +
       (!ASG ? '<p class="s" style="margin-top:8px">불러오는 중…</p>' : ASG.length ? '<ul class="al" style="margin-top:8px;max-height:38vh;overflow:auto">' + ASG.slice().reverse().map(function (a) {
         return '<li><span><b>' + esc(a.title) + "</b><small>" + a.items.length + "문항 · " + esc(a.cls || "모든 학생") + (isExam(a) ? " · 모의고사 " + a.min + "분" : "") + '</small></span><button class="btn" type="button" data-a="' + esc(a.id) + '">함께 풀기</button></li>'; }).join("") + "</ul>" : '<p class="s" style="margin-top:8px">아직 낸 과제가 없어요.</p>') +
@@ -1105,7 +1128,7 @@
   var CUR = null, ANS = {}, TICK = null;
   /* v106: 모의고사 — 시작한 때부터 제한 시간이 흐르고, 끝나면 그때까지 고른 답을 제출한다 */
   /* v190: 과제물(kind:"form", collect.html 에서 냄) — 문항마다 ft: s 짧은 글, l 긴 글, u 링크, c 고르기(ch). 답은 모두 글자(nc:0)라 채점·응답률에는 들어가지 않는다 */
-  function cntOf(a) { return a.kind === "form" ? "과제물" : a.items.length + "문항"; }
+  function cntOf(a) { return a.kind === "form" ? "제출방" : a.items.length + "문항"; }
   function formIn(it, v, ro) {
     var k = esc(it.k), d = ro ? " disabled" : "";
     if (it.ft === "c") return '<div class="chs" role="radiogroup" aria-label="' + esc(it.title) + '">' + (it.ch || []).map(function (c) { return '<label class="ch' + (v === c ? " sel" : "") + '"><input type="radio" name="' + k + '" data-w="' + k + '" value="' + esc(c) + '"' + (v === c ? " checked" : "") + d + ">" + esc(c) + "</label>"; }).join("") + "</div>";
@@ -1450,13 +1473,14 @@
     }
     var noKey = items.filter(function (x) { return x.nc && !x.ans; }).length;
     var th = themeClean(pre.theme) || themeAuto(items, "", "");   /* v193: 테마 — 맨 위에 보이고 고칠 수 있다 */
-    box().innerHTML = '<p class="kma-th"><span>테마</span><input type="text" id="kmaTh" list="kmaThL" maxlength="20" value="' + esc(th) + '" aria-label="과제 테마"><datalist id="kmaThL">' + THEMES.map(function (t) { return '<option value="' + esc(t) + '">'; }).join("") + '</datalist></p><h2 id="kmaH">과제로 내기</h2><p class="s">담은 ' + items.length + "문항을 학생들에게 과제로 냅니다. 객관식은 학생이 제출하면 바로 채점되고, 정답은 제출한 뒤에만 보여요." + (noKey ? " (정답이 없는 " + noKey + "문항은 채점하지 않아요.)" : "") + "</p>" +
+    box().innerHTML = '<p class="kma-th"><span>테마</span>' + thSel("kmaTh", th) + '</p><h2 id="kmaH">과제로 내기</h2><p class="s">담은 ' + items.length + "문항을 학생들에게 과제로 냅니다. 객관식은 학생이 제출하면 바로 채점되고, 정답은 제출한 뒤에만 보여요." + (noKey ? " (정답이 없는 " + noKey + "문항은 채점하지 않아요.)" : "") + "</p>" +
       '<label class="f" for="kmaT">제목 <small style="font-weight:400;color:var(--k-sub)">고쳐 쓸 수 있어요</small></label><input type="text" id="kmaT" maxlength="60" value="' + esc(pre.title ? String(pre.title).slice(0, 60) : new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric" }) + " 과제") + '">' +
       '<label class="f" for="kmaG">안내 말(선택)</label><textarea id="kmaG" maxlength="400" style="min-height:70px">' + esc(pre.msg ? String(pre.msg).slice(0, 400) : "") + '</textarea>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f" for="kmaD">마감일(선택)</label><input type="date" id="kmaD"></div><div><label class="f" for="kmaC">학급</label><select id="kmaC"><option value="">불러오는 중…</option></select></div></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f" for="kmaK">종류</label><select id="kmaK"><option value="">과제 · 시간 제한 없음</option><option value="exam">모의고사 · 시간 제한</option></select></div><div><label class="f" for="kmaMin">제한 시간(분)</label><input type="text" inputmode="numeric" id="kmaMin" maxlength="3" value="' + Math.max(5, Math.round(items.length * 1.5)) + '" disabled></div></div>' +
       '<div class="msg" id="kmaM" role="alert"></div><div class="row"><button class="btn pri" type="button" id="kmaGo">과제 내기</button><button class="btn" type="button" id="kmaX">닫기</button></div>';
     document.getElementById("kmaX").onclick = closePanel;
+    thBind("kmaTh");
     call("teacherClasses", []).then(function (r) {
       var sel = document.getElementById("kmaC"); if (!sel) return;
       var list = (r && r.ok && r.list) || [], adm = !!(r && r.admin);

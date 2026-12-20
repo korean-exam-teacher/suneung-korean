@@ -125,3 +125,7 @@
 @media (prefers-reduced-motion:reduce){.ct tr.new td{animation:none}}
 /* 메뉴가 많은 선생님 화면에서 사이트 이름이 두 줄로 꺾이지 않게 */
 .top>.brand{white-space:nowrap;flex:none}.top>nav{min-width:0}
+/* v195: 제출방 틀 고르기·테마 */
+.ctp{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:0 0 18px}.ctp a{display:grid;gap:2px;background:var(--surface);border:1px dashed var(--line-strong,var(--line));border-radius:14px;padding:14px 16px}.ctp a:hover{border-color:var(--brand)}.ctp a small{color:var(--sub);font-size:13px}
+.ctp.sm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:0 0 12px}.ctp.sm a{padding:10px 12px}
+.cth{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--soft,#f4f2ee)}.cth span{font-size:13px;font-weight:700;color:var(--sub)}.cth select,.cth input{flex:1;font-weight:700}
