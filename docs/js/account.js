@@ -508,6 +508,8 @@
       var doc = { title: String(a.title || "").trim().slice(0, 60) || "선생님이 낸 과제", msg: String(a.msg || "").trim().slice(0, 400),
         due: /^\d{4}-\d{2}-\d{2}$/.test(String(a.due || "")) ? a.due : "", cls: String(a.cls || "").trim().slice(0, 20), items: items, created: Date.now(), by: uid(), byId: myId() };
       doc.theme = themeClean(a.theme) || themeAuto(items, doc.cls, "");   /* v193 */
+      var fl = (Array.isArray(a.files) ? a.files : []).filter(function (f) { return f && /^f[0-9a-z]{6,20}$/.test(f.id || "") && f.n >= 1 && f.n <= 20; }).slice(0, 5).map(function (f) { return { id: f.id, name: String(f.name || "파일").slice(0, 120), size: +f.size || 0, type: String(f.type || "").slice(0, 100), n: +f.n }; });
+      if (fl.length) doc.files = fl;   /* v198: 과제에 붙인 첨부파일(참고 자료·문제지) */
       var mn = Math.round(+a.min || 0);
       if (a.mode === "exam") { if (!(mn >= 1)) return Promise.resolve({ ok: false, msg: "모의고사는 제한 시간(분)을 넣어 주세요." }); doc.mode = "exam"; doc.min = Math.min(300, mn); }
       wb.set(DB.collection("asg").doc(id), doc);
@@ -1155,7 +1157,7 @@
   var CUR = null, ANS = {}, TICK = null;
   /* v106: 모의고사 — 시작한 때부터 제한 시간이 흐르고, 끝나면 그때까지 고른 답을 제출한다 */
   /* v190: 과제물(kind:"form", collect.html 에서 냄) — 문항마다 ft: s 짧은 글, l 긴 글, u 링크, c 고르기(ch). 답은 모두 글자(nc:0)라 채점·응답률에는 들어가지 않는다 */
-  function cntOf(a) { return a.kind === "form" ? "과제방" + ((a.files || []).length ? " · 첨부 " + a.files.length + "개" : "") : a.items.length + "문항"; }
+  function cntOf(a) { return (a.kind === "form" ? "과제방" : a.items.length + "문항") + ((a.files || []).length ? " · 첨부 " + a.files.length + "개" : ""); }
   function formIn(it, v, ro) {
     var k = esc(it.k), d = ro ? " disabled" : "";
     if (it.ft === "c") return '<div class="chs" role="radiogroup" aria-label="' + esc(it.title) + '">' + (it.ch || []).map(function (c) { return '<label class="ch' + (v === c ? " sel" : "") + '"><input type="radio" name="' + k + '" data-w="' + k + '" value="' + esc(c) + '"' + (v === c ? " checked" : "") + d + ">" + esc(c) + "</label>"; }).join("") + "</div>";

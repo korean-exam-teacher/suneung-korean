@@ -71,6 +71,17 @@ ul.ev{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}ul.ev li
 .mk-r small{display:block;color:var(--faint);font-size:12px}.mk-r .tx{line-height:1.5;color:var(--text)}.mk-r .tg{font-size:12px;background:var(--soft);border-radius:999px;padding:2px 8px;text-align:center;color:var(--sub)}
 .mk-r input{width:18px;height:18px}.mk-v{padding:0 4px 14px 42px}.mk-v img{display:block;max-width:100%;height:auto;margin:6px 0;border-radius:4px}
 mark{background:rgba(242,214,92,.55);color:inherit;border-radius:2px}
+.mk2{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:22px;align-items:start}#mkR{position:sticky;top:62px;max-height:calc(100vh - 72px);overflow:auto}
+.mk-side{border:1.5px solid var(--brand);border-radius:16px;padding:14px 16px;background:var(--bg)}.mk-sh{display:flex;align-items:center;justify-content:space-between;gap:8px}.mk-sh h2{margin:0;font-size:17px}.mk-sh h2 b{color:var(--brand)}
+.mk-bl{list-style:none;margin:8px 0 10px;padding:0;max-height:26vh;overflow:auto;border-top:1px solid var(--line)}.mk-bl li{border-bottom:1px solid var(--line)}.mk-bl li.e{padding:14px 4px;color:var(--sub);font-size:13.5px;line-height:1.6;border-bottom:0}
+.mk-b1{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto auto;gap:2px 6px;align-items:center;padding:6px 2px;font-size:13.5px;cursor:pointer}.mk-b1 .n{color:var(--faint)}.mk-b1 small{display:block;color:var(--faint);font-size:12px}.mk-b1 button{padding:2px 5px;font-size:14px}.mk-b1 button:disabled{opacity:.3}
+.mk-fm label{display:block;font-size:13px;color:var(--sub);margin:8px 0 3px}.mk-fm label small{font-size:12px}.mk-fm input[type=text],.mk-fm input[type=date],.mk-fm input[type=number],.mk-fm select,.mk-fm textarea{width:100%}.mk-fm .grid2{gap:8px}
+.mk-at{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:10px 0 0}.mk-at>span{font-size:13px;color:var(--sub);flex:1}.mk-at small{display:block;font-size:12px;color:var(--faint)}.mk-at ul{flex-basis:100%;list-style:none;margin:0;padding:0}.mk-at li{display:flex;gap:6px;align-items:center;font-size:13.5px;padding:4px 0}.mk-at li small{display:inline;margin-left:auto}
+.mk-r.mk-rb{grid-template-columns:28px 190px 84px minmax(0,1fr) 54px}
+@media (max-width:760px){.mk-r.mk-rb{grid-template-columns:24px minmax(0,1fr)}.mk-r.mk-rb .tx{grid-column:2}}
+.mk-go{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mk-go .pri{flex:1}
+.mk-src{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;background:var(--soft);border-radius:14px}.mk-src label{font-weight:700}.mk-src select{font-size:16px;font-weight:700;min-width:210px;padding:8px 10px}.mk-more{font-size:12.5px;color:var(--sub);margin-left:auto}
+@media (max-width:1000px){.mk2{grid-template-columns:1fr}#mkR{position:static;max-height:none;order:2}}
 .mk-bk{position:sticky;top:58px;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--brand);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14px}.mk-bk b{color:var(--brand)}
 .rs td,.rs th{padding:8px 10px}.rs td.c{text-align:right;color:var(--sub)}.rs td.c.key{color:var(--ok);font-weight:700}.rs td.c.trap{color:var(--no);font-weight:700}.rs td.t{white-space:normal;min-width:200px}.rs tr.x td{background:var(--soft);white-space:normal;cursor:default}.rs tr.x img{display:block;max-width:min(100%,720px);height:auto;margin:6px 0}
 /* v118: 응답률에서 펼친 문항 — 화면 가득(지문을 위에 가득, 문항은 그 아래). '보통 크기로'를 누르면 전처럼 */
@@ -106,7 +117,7 @@ select.cadd{width:92px;padding:4px 6px;font-size:13px;color:var(--sub)}
 <body>
 <header class="top"><span class="crumb"><a class="brand" href="/suneung-korean/">국어의 모든 것</a><i aria-hidden="true">›</i><a class="brand here" href="teacher.html" aria-current="page">선생님 화면</a></span><nav id="nav" hidden><a class="home" href="/suneung-korean/">처음 화면</a><button type="button" data-v="st" class="on">학생 현황</button><button type="button" data-v="asg">과제</button><button type="button" data-v="rs">응답률</button><button type="button" data-v="nt">공지</button><button type="button" data-v="adm" id="admTab" hidden>선생님 관리</button><button type="button" id="out">로그아웃</button></nav></header>
 <main class="wrap" id="main"></main>
-<script src="js/account.js?v=197" data-noui></script>
+<script src="js/account.js?v=198" data-noui></script>
 <script>
 (function(){
 /* account.js 와 같은 서버 주소를 쓴다 */
@@ -152,7 +163,8 @@ function applyPerm(){
 function paint(){
   document.querySelectorAll('#nav [data-v]').forEach(function(b){ b.classList.toggle('on',b.dataset.v===(VIEW==='make'||VIEW==='mkc'||VIEW==='new'||VIEW==='th'?'asg':VIEW)); });
   if(((VIEW==='make'||VIEW==='mkc'||VIEW==='new')&&!can('asg'))||(VIEW==='rs'&&!can('rs'))||(VIEW==='nt'&&!can('nt'))) VIEW='st';
-  if(VIEW==='th') thView(); else if(VIEW==='new') newView(); else if(VIEW==='make') makeView(); else if(VIEW==='mkc') mkcView(); else if(VIEW==='asg') asgView(); else if(VIEW==='rs') rsView(); else if(VIEW==='nt') ntView(); else if(VIEW==='adm'&&ADM) admView(); else stView();
+  if(VIEW==='new') VIEW='make';   /* v198: 자료 고르기 화면 없이 바로 한 화면 과제 만들기 */
+  if(VIEW==='th') thView(); else if(VIEW==='make') makeView(); else if(VIEW==='mkc') mkcView(); else if(VIEW==='asg') asgView(); else if(VIEW==='rs') rsView(); else if(VIEW==='nt') ntView(); else if(VIEW==='adm'&&ADM) admView(); else stView();
   applyPerm();
 }
 /* v108: 학생 한 명이 여러 학급에 — users.cls 는 학급 이름을 줄바꿈으로 이은 글자열 */
@@ -328,7 +340,7 @@ function asgView(){
     var X=a.mode==='exam', going=X?aud.filter(function(r){ return !r.sub[a.id]&&r.ex&&r.ex[a.id]; }):[];
     var mine=ADM||a.by===(D.me&&D.me.uid), ed=EDIT===a.id;
     return '<div class="asg'+(SEL[a.id]?' sel':'')+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div style="display:flex;gap:10px;align-items:flex-start">'+(ADM?'<input type="checkbox" class="asel" data-sel="'+esc(a.id)+'"'+(SEL[a.id]?' checked':'')+' aria-label="이 과제 고르기">':'')+'<div><div class="thtag">'+esc(thOf(a))+'</div>'+
-      (ed?'<div class="ed"><input type="text" id="edT" maxlength="60" value="'+esc(a.title)+'" aria-label="제목">'+thSel('edTh',thOf(a))+'<button class="btn sm pri" type="button" id="edOk">저장</button><button class="btn sm" type="button" id="edNo">취소</button><span class="msg" id="edMsg" style="margin:0"></span></div>':'<h3>'+esc(a.title)+(X?' <span class="tag">모의고사 '+a.min+'분</span>':'')+(mine?' <button class="lnk" type="button" data-ed="'+esc(a.id)+'" style="font-size:13px">고치기</button>':'')+'</h3>')+'<div class="meta">'+(a.kind==='form'?'과제방'+((a.files||[]).length?' · 첨부 '+a.files.length+'개':''):a.items.length+'문항')+' · '+(a.cls?esc(a.cls):'모든 학생')+(a.due?' · 마감 '+esc(a.due):'')+' · 낸 날 '+day(a.created)+'</div></div></div>'+
+      (ed?'<div class="ed"><input type="text" id="edT" maxlength="60" value="'+esc(a.title)+'" aria-label="제목">'+thSel('edTh',thOf(a))+'<button class="btn sm pri" type="button" id="edOk">저장</button><button class="btn sm" type="button" id="edNo">취소</button><span class="msg" id="edMsg" style="margin:0"></span></div>':'<h3>'+esc(a.title)+(X?' <span class="tag">모의고사 '+a.min+'분</span>':'')+(mine?' <button class="lnk" type="button" data-ed="'+esc(a.id)+'" style="font-size:13px">고치기</button>':'')+'</h3>')+'<div class="meta">'+(a.kind==='form'?'과제방':a.items.length+'문항')+((a.files||[]).length?' · 첨부 '+a.files.length+'개':'')+' · '+(a.cls?esc(a.cls):'모든 학생')+(a.due?' · 마감 '+esc(a.due):'')+' · 낸 날 '+day(a.created)+'</div></div></div>'+
       '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm" href="/suneung-korean/#asg='+esc(a.id)+'" title="학생이 보는 과제 화면을 그대로 열어요. 수업을 열면 학생 화면에도 같이 떠요." style="text-decoration:none">함께 풀기</a>'+(a.kind==='seo'?'<a class="btn sm" href="/seonsul-korean/#/g/'+esc(a.id)+'" title="채점 기준표로 채점하는 화면(서·논술형)" style="text-decoration:none">기준표로 채점</a>':'')+(a.kind==='form'?'<a class="btn sm pri" href="collect.html#f='+esc(a.id)+'" style="text-decoration:none">모은 표 보기</a>':'<button class="btn sm" type="button" data-pr="'+esc(a.id)+'">인쇄</button><button class="btn sm" type="button" data-rs="'+esc(a.id)+'">'+(RSOPEN===a.id?'응답률 닫기':'문항별 응답률')+'</button>')+'<button class="btn sm" type="button" data-del="'+esc(a.id)+'">지우기</button></span></div>'+
       '<div class="meta" style="margin-top:8px">제출 <b>'+done.length+'/'+aud.length+'</b> · 평균 '+avg+(going.length?' · 푸는 중: '+going.map(function(r){return esc(r.name||r.id);}).join(', '):'')+(aud.length>done.length+going.length?' · 아직: '+aud.filter(function(r){return !r.sub[a.id]&&going.indexOf(r)<0;}).map(function(r){return esc(r.name||r.id);}).join(', '):'')+'</div>'+
       (RSOPEN===a.id?rsTable(rsOfAsg(a),true):'')+
@@ -657,7 +669,8 @@ function bkHas(id){ return MK.bk.indexOf(MK.src+'|'+id)>=0; }
 function bkAdd(id){ var k=MK.src+'|'+id; if(MK.bk.indexOf(k)>=0) return; MK.bk.push(k); MK.it[k]=asgOf(id); if(MK.src==='sn'){ var x=byId(id); MK.it[k]._pk=x.pk||''; } }
 function bkDel(k){ var i=MK.bk.indexOf(k); if(i>=0) MK.bk.splice(i,1); delete MK.it[k]; }
 /* 과제로 보낼 문항: 수능 지문 글은 같은 지문의 첫 문항에만 붙인다 */
-function finalItems(){ var seen={}; return MK.bk.map(function(k){ var it=JSON.parse(JSON.stringify(MK.it[k])), pk=it._pk; delete it._pk;
+function finalItems(){ var seen={}, seenB={}; return MK.bk.map(function(k){ var it=JSON.parse(JSON.stringify(MK.it[k])), pk=it._pk; delete it._pk;
+  if(BR[k.split('|')[0]]){ if(it.txt&&it.txt.pk){ if(seenB[it.txt.pk]){ it.txt.pas=''; delete it.txt.brs; } else seenB[it.txt.pk]=1; } return it; }   /* v198: 개념 학습 자료 — 같은 지문은 처음 한 번만 */
   if(pk&&it.txt) it.txt.pk=pk;
   if(pk&&!(it.p&&it.p.imgs&&it.p.imgs.length)){ var S=window.ASG_SRC&&ASG_SRC.sn; if(!seen[pk]&&S&&S.pas[pk]) it.txt.pas=S.pas[pk]; seen[pk]=1; }
   if(window.KMA&&KMA.snApply) KMA.snApply(it);   /* v125: 밑줄·글자 상자 표시를 끼워서 보낸다 */
@@ -708,12 +721,135 @@ function remedy(k,title){ var r=remSrc(k); if(!r||!can('asg')) return;
     VIEW='make'; paint(); window.scrollTo(0,0);
   }).catch(function(){ M.innerHTML='<p class="msg">문항 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; });
 }
+/* v198: 한 화면 과제 만들기 — 왼쪽: 자료(드롭다운)·조건·문항 목록, 오른쪽: 담은 문항 + 과제 정보 + 첨부파일.
+   자료를 바꿔도 담은 문항은 그대로라 여러 시험의 문항을 한 과제에 섞어 담는다.
+   학력평가·기초학력·성취기준 학습지는 개념 학습 사이트(/middle-korean/)를 숨은 틀로 띄워 그쪽 KME 로 받아 온다 */
+var BR={hp:'학력평가',basic:'기초학력',ws:'성취기준 학습지'}, SRCG=[['시험 기출',['sn','gm','psat','leet','im','non']],['학교 수업 자료',['hp','basic','ws']]];
+function srcName(k){ if(BR[k]) return BR[k]; var x=SRCS.filter(function(y){ return y.k===k; })[0]; return x?x.n:k; }
+function srcSel(){ return '<div class="mk-src"><label for="mkSrc">자료</label><select id="mkSrc">'+SRCG.map(function(g){ return '<optgroup label="'+g[0]+'">'+g[1].map(function(k){ return '<option value="'+k+'"'+(k===MK.src?' selected':'')+'>'+esc(srcName(k))+'</option>'; }).join('')+'</optgroup>'; }).join('')+'</select><span class="mk-more">다른 꼴의 과제: <a href="/seonsul-korean/">서·논술형 평가</a> · <a href="collect.html#new">글·링크 받는 과제방</a></span></div>'; }
+function srcBind(){ var e=$('mkSrc'); if(e) e.onchange=function(){ var q=MK.q; MK.src=this.value; MK.q=''; MK.a={}; MK.t=''; MK.from=null; MK.g=''; MK.y=''; MK.e=''; MK.page=1; MK.open=null; MK.am=''; if(!BR[MK.src]) MK.q=q; mkLeft(); }; }
 function makeView(){
-  USED=usedMap();
-  M.innerHTML='<p class="sub">문항 목록을 불러오는 중…</p>';
-  srcLoad(MK.src).then(function(){ return script('/advanced-korean/gm/index.js?v=102'); }).then(function(){ return script('/advanced-korean/gm/gmfind.js?v=152'); })
-    .then(function(){ if(MK.step===2) return mkForm(); mkList(); })
-    .catch(function(){ M.innerHTML='<p class="msg">문항 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; });
+  USED=usedMap(); MK.step=1;
+  M.innerHTML='<p style="margin:0 0 6px"><button class="lnk" type="button" id="mkBack">← 과제 목록</button></p><h1>과제 만들기</h1>'+
+    '<p class="sub">① 왼쪽 위 ‘자료’에서 시험이나 자료를 고르면 문제가 아래에 뜹니다. ② 줄 앞 네모를 누르면 오른쪽 ‘담은 문항’에 모여요. ③ 자료를 바꿔 가며 이것저것 담은 뒤 오른쪽에서 바로 냅니다.</p>'+
+    '<div class="mk2"><div id="mkL"></div><aside id="mkR"></aside></div>';
+  $('mkBack').onclick=function(){ VIEW='asg'; history.replaceState(null,'','#asg'); paint(); };
+  mkSide(); mkLeft();
+}
+function mkLeft(){
+  var L=$('mkL'), src=MK.src; if(!L) return;
+  L.innerHTML=srcSel()+'<p class="sub">문항 목록을 불러오는 중…</p>'; srcBind();
+  var p=script('/advanced-korean/gm/index.js?v=102').then(function(){ return script('/advanced-korean/gm/gmfind.js?v=152'); });
+  if(BR[src]) return p.then(function(){ if(MK.src===src&&$('mkL')) mkListB(); }, function(){ if(MK.src===src&&$('mkL')) mkListB(); });
+  srcLoad(src).then(function(){ return p; }).then(function(){ if(MK.src===src&&$('mkL')) mkList(); })
+    .catch(function(){ if(MK.src===src&&$('mkL')){ $('mkL').innerHTML=srcSel()+'<p class="msg">문항 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 자료를 다시 골라 주세요.</p>'; srcBind(); } });
+}
+function mkRe(){ if(!$('mkL')) return; var y=window.scrollY; if(BR[MK.src]) mkListB(); else if(SRC()||MK.src==='gm'&&window.GMFind&&window.GM_DATA) mkList(); window.scrollTo(0,y); }
+/* ---- 개념 학습 사이트 자료(학력평가·기초학력·학습지) ---- */
+var BRP=null, BRC={}, BRS={hp:{g:1,e:'',s:''},basic:{g:''},ws:{s:'',c:''}}, BRL=[];
+function bridge(){ return BRP||(BRP=new Promise(function(res,rej){
+  var f=document.createElement('iframe'); f.src=MKB+'index.html#/bridge'; f.setAttribute('aria-hidden','true'); f.tabIndex=-1; f.style.cssText='position:absolute;left:-9999px;top:0;width:10px;height:10px;border:0;visibility:hidden'; document.body.appendChild(f);
+  var n=0; (function t(){ var K=null; try{ K=f.contentWindow&&f.contentWindow.KME; }catch(e){} if(K&&K.ready()) return res(K); if(++n>240){ f.remove(); return rej(new Error('bridge')); } setTimeout(t,250); })();
+}).catch(function(e){ BRP=null; throw e; })); }
+function brGet(key,fn){ return BRC[key]||(BRC[key]=bridge().then(fn).then(function(x){ return JSON.parse(JSON.stringify(x)); }).catch(function(e){ delete BRC[key]; throw e; })); }
+function brHas(it){ return MK.bk.indexOf(MK.src+'|'+it.k)>=0; }
+function brFull(it){ it=JSON.parse(JSON.stringify(it)); var t=it.txt;   /* 같은 지문의 뒤 문항만 담아도 지문이 따라가게 */
+  if(t&&t.pk&&!t.pas&&!(it.p&&it.p.imgs&&it.p.imgs.length)){ var g=BRL.filter(function(x){ return x.txt&&x.txt.pk===t.pk&&(x.txt.pas||x.p); })[0]; if(g){ t.pas=g.txt.pas||''; if(g.txt.brs) t.brs=g.txt.brs; if(g.p&&!it.p) it.p=g.p; } }
+  return it; }
+function brAdd(it){ var k=MK.src+'|'+it.k; if(MK.bk.indexOf(k)>=0) return; MK.bk.push(k); MK.it[k]=brFull(it); }
+function mkListB(){
+  var src=MK.src, st=BRS[src], live=function(){ return MK.src===src&&$('mkL'); };
+  var fail=function(){ if(live()){ $('mkL').innerHTML=srcSel()+'<p class="msg">자료를 불러오지 못했어요. 잠시 뒤 ‘자료’를 다시 골라 주세요.</p>'; srcBind(); } };
+  var wait=function(sel){ if(live()&&!$('mkBL')){ $('mkL').innerHTML=srcSel()+'<div class="bar">'+sel+'</div><p class="sub" id="mkBL">문항을 불러오는 중…</p>'; srcBind(); } };
+  var opt=function(v,t,cur){ return '<option value="'+esc(v)+'"'+(String(v)===String(cur)?' selected':'')+'>'+esc(t)+'</option>'; };
+  if(src==='hp') return brGet('hpx',function(K){ return K.hpExams(); }).then(function(E){ if(!live()) return;
+    var L=E.filter(function(e){ return e.g===st.g; }).sort(function(a,b){ return b.y-a.y||b.m-a.m; }); if(!L.some(function(e){ return e.id===st.e; })) st.e=L[0]?L[0].id:'';
+    var e=L.filter(function(x){ return x.id===st.e; })[0], two=!!e&&e.g===3&&!e.nf; if(!two) st.s=''; else if(!st.s) st.s='화작';
+    var sel='<select id="brG" aria-label="학년">'+[1,2,3].map(function(g){ return opt(g,'고'+g,st.g); }).join('')+'</select><select id="brE" aria-label="회차">'+L.map(function(x){ return opt(x.id,x.y+'년 '+x.m+'월'+(x.nf?' (새 체제)':''),st.e); }).join('')+'</select>'+(two?'<select id="brS" aria-label="선택 과목">'+opt('화작','화법과 작문',st.s)+opt('언매','언어와 매체',st.s)+'</select>':'');
+    var bind=function(){ $('brG').onchange=function(){ st.g=+this.value; st.e=''; MK.open=null; mkListB(); }; $('brE').onchange=function(){ st.e=this.value; MK.open=null; mkListB(); }; if($('brS')) $('brS').onchange=function(){ st.s=this.value; MK.open=null; mkListB(); }; };
+    if(!e){ $('mkL').innerHTML=srcSel()+'<div class="bar">'+sel+'</div><p class="empty">이 학년의 학력평가가 아직 없어요.</p>'; srcBind(); return bind(); }
+    wait(sel); var key='hp|'+e.id+'|'+st.s;
+    return brGet(key,function(K){ return K.hpItems(e.id,st.s); }).then(function(I){ if(live()&&st.e===e.id) brPaint(sel,I,bind,e.y+'년 '+e.m+'월 고'+e.g+' 학력평가'); }); }).catch(fail);
+  if(src==='basic') return brGet('bg',function(K){ return K.basicGroups(); }).then(function(G){ if(!live()) return;
+    if(!G.some(function(x){ return x.id===st.g; })) st.g=G[0]?G[0].id:''; var gs=[]; G.forEach(function(x){ if(gs.indexOf(x.g)<0) gs.push(x.g); });
+    var sel='<select id="brB" aria-label="단원·영역">'+gs.map(function(g){ return '<optgroup label="'+esc(g)+'">'+G.filter(function(x){ return x.g===g; }).map(function(x){ return opt(x.id,x.name,st.g); }).join('')+'</optgroup>'; }).join('')+'</select>';
+    var bind=function(){ $('brB').onchange=function(){ st.g=this.value; MK.open=null; mkListB(); }; }, cur=st.g, nm=(G.filter(function(x){ return x.id===cur; })[0]||{}).name||'';
+    wait(sel); return brGet('b|'+cur,function(K){ return K.basicItems(cur); }).then(function(I){ if(live()&&st.g===cur) brPaint(sel,I,bind,nm); }); }).catch(fail);
+  return brGet('subj',function(K){ return K.subjects(); }).then(function(S){ if(!live()) return;
+    if(!S.some(function(x){ return x.id===st.s; })) st.s=(S.filter(function(x){ return x.id==='hs-common1'; })[0]||S[0]||{}).id||'';
+    var sj=S.filter(function(x){ return x.id===st.s; })[0]||{areas:[]}, all=[]; sj.areas.forEach(function(a){ all=all.concat(a.stds); }); if(!all.some(function(d){ return d.code===st.c; })) st.c=all[0]?all[0].code:'';
+    var sel='<select id="brJ" aria-label="과목">'+S.map(function(x){ return opt(x.id,x.name,st.s); }).join('')+'</select><select id="brC" aria-label="성취기준" style="max-width:100%">'+sj.areas.map(function(a){ return '<optgroup label="'+esc(a.name)+'">'+a.stds.map(function(d){ return opt(d.code,d.code+' '+d.title,st.c); }).join('')+'</optgroup>'; }).join('')+'</select>';
+    var bind=function(){ $('brJ').onchange=function(){ st.s=this.value; st.c=''; MK.open=null; mkListB(); }; $('brC').onchange=function(){ st.c=this.value; MK.open=null; mkListB(); }; }, cur=st.c, nm=(all.filter(function(d){ return d.code===cur; })[0]||{}).title||'';
+    wait(sel); return brGet('ws|'+cur,function(K){ return K.wsItems(cur); }).then(function(I){ if(live()&&st.c===cur) brPaint(sel,I,bind,nm+' 학습지'); }); }).catch(fail);
+}
+function brPaint(sel,I,bind,name){
+  BRL=I; var left=I.filter(function(it){ return !brHas(it); }).length;
+  var h=srcSel()+'<div class="bar">'+sel+'<button class="btn sm pri" type="button" id="brAll"'+(left?'':' disabled')+'>'+(left===I.length?'모두 담기':'남은 '+left+'문항 담기')+'</button></div>'+
+    '<p class="sub" style="margin:4px 0"><b>'+esc(name)+'</b> · '+I.length+'문항 <span style="color:var(--faint)">· 줄을 누르면 문항이 보여요</span></p>'+
+    (I.length?'<ul class="mk-l" id="mkBL">'+I.map(function(it,i){ var t=it.txt||{}, ask=String(t.ask||'').replace(/[\uFDD0-\uFDD7]/g,''), used=USED[it.k];
+      return '<li><div class="mk-r mk-rb" data-k="'+i+'" style="cursor:pointer"><input type="checkbox" data-bi="'+i+'"'+(brHas(it)?' checked':'')+' aria-label="담기"><span><b>'+esc(it.title||'')+'</b></span><span class="tg hide">'+esc(it.a||'')+'</span><span class="tx">'+(used?'<span class="tg" style="margin-right:6px;color:var(--no)" title="'+esc(used.join(', '))+'">낸 적 있음</span>':'')+esc(ask.length>110?ask.slice(0,110)+'…':ask)+'</span><span class="hide" style="color:var(--faint);font-size:12px">'+(it.nc?(it.ans?'':'정답 없음'):'서술형')+'</span></div>'+(MK.open===String(i)?'<div class="mk-v" id="mkV"></div>':'')+'</li>'; }).join('')+'</ul>':'<p class="empty" id="mkBL">이 자료에는 과제로 낼 문항이 없어요.</p>');
+  $('mkL').innerHTML=h; srcBind(); bind();
+  var L=$('mkL'), again=function(){ var y=window.scrollY; brPaint(sel,I,bind,name); window.scrollTo(0,y); };
+  $('brAll').onclick=function(){ I.forEach(function(it){ if(MK.bk.length<60) brAdd(it); }); again(); };
+  L.querySelectorAll('[data-bi]').forEach(function(c){ c.onclick=function(ev){ ev.stopPropagation(); }; c.onchange=function(){ var it=I[+c.dataset.bi]; if(c.checked) brAdd(it); else bkDel(MK.src+'|'+it.k); again(); }; });
+  L.querySelectorAll('.mk-rb').forEach(function(r){ r.onclick=function(){ MK.open=MK.open===r.dataset.k?null:r.dataset.k; again(); }; });
+  if(MK.open!=null&&$('mkV')&&I[+MK.open]) showItem(brFull(I[+MK.open]),$('mkV'));
+  mkBk();
+}
+/* ---- 오른쪽: 담은 문항 + 과제 정보 + 첨부파일 ---- */
+function fsz(n){ return window.KMA&&KMA.fileSz?KMA.fileSz(n):Math.round(n/1024)+'KB'; }
+function mkSide(){
+  var R=$('mkR'); if(!R) return; var cls=classes(), f=MK.f||(MK.f={}), X=f.kind==='exam', dstr=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric'});
+  MK.fl=MK.fl||[];
+  R.innerHTML='<div class="mk-side"><div class="mk-sh"><h2>담은 문항 <b id="mkCnt">0</b></h2><button class="btn sm" type="button" id="mkClr">비우기</button></div><p class="sub" id="mkNote" style="margin:0;font-size:12.5px"></p><ul class="mk-bl" id="mkBkL"></ul>'+
+    '<div class="mk-fm"><label for="mkTh">테마</label>'+thSel('mkTh',f.th||'')+
+    '<label for="mkTi">제목 <small>(고쳐 쓸 수 있어요)</small></label><input type="text" id="mkTi" maxlength="60" value="'+esc(f.title==null?dstr+' 국어 과제':f.title)+'">'+
+    '<div class="grid2"><div><label for="mkC">학급</label><select id="mkC">'+(ADM?clsOpts(f.cls||'','모든 학생'):(cls.length?clsOpts(f.cls||cls[0],''):'<option value="">학급이 없어요</option>'))+'</select></div><div><label for="mkD">마감일(선택)</label><input type="date" id="mkD" value="'+esc(f.due||'')+'"></div></div>'+
+    '<div class="grid2"><div><label for="mkK">종류</label><select id="mkK"><option value="">과제 · 시간 제한 없음</option><option value="exam"'+(X?' selected':'')+'>모의고사 · 시간 제한</option></select></div><div><label for="mkMin">제한 시간(분)</label><input type="number" id="mkMin" min="1" max="300" value="'+esc(f.min||'')+'"'+(X?'':' disabled')+'></div></div>'+
+    '<label for="mkM">안내 말(선택)</label><textarea id="mkM" maxlength="400" style="min-height:54px">'+esc(f.msg||'')+'</textarea>'+
+    '<div class="mk-at"><span>첨부파일 <small>참고 자료·문제지 · 한 파일 10MB · 5개까지</small></span><label class="btn sm" style="cursor:pointer">파일 붙이기<input type="file" id="mkFi" multiple hidden></label><ul id="mkFl"></ul></div>'+
+    (!ADM&&!cls.length?'<p class="msg" style="margin:8px 0 0">먼저 ‘학생 현황’에서 학급을 만들고 학생을 넣어 주세요.</p>':'')+
+    '<div class="msg" id="mkMsg"></div><div class="mk-go"><button class="btn pri" type="button" id="mkSave">'+(X?'모의고사 내기':'과제 내기')+'</button><button class="btn" type="button" id="mkPr">인쇄 미리 보기</button></div></div></div>';
+  thBind('mkTh');
+  $('mkTh').addEventListener('change',function(){ if(this.value!=='__new'){ f.th=this.value; MK.thSet=true; } });
+  $('mkTi').oninput=function(){ f.title=this.value; }; $('mkM').oninput=function(){ f.msg=this.value; }; $('mkD').onchange=function(){ f.due=this.value; }; $('mkC').onchange=function(){ f.cls=this.value; };
+  $('mkMin').onchange=function(){ f.min=Math.round(+this.value||0)||''; };
+  $('mkK').onchange=function(){ var x=this.value==='exam', t=$('mkTi'); f.kind=this.value; $('mkMin').disabled=!x; if(x&&!f.min){ f.min=Math.max(5,Math.round(MK.bk.length*1.5)); $('mkMin').value=f.min; } $('mkSave').textContent=x?'모의고사 내기':'과제 내기';
+    if(t.value===dstr+' 국어 과제'||t.value===dstr+' 모의고사'){ t.value=dstr+(x?' 모의고사':' 국어 과제'); f.title=t.value; } };
+  var files=function(){ $('mkFl').innerHTML=MK.fl.map(function(x,i){ return '<li>'+esc(x.name)+' <small>'+fsz(x.size)+'</small><button type="button" class="lnk" data-fx="'+i+'" aria-label="빼기">✕</button></li>'; }).join('');
+    $('mkFl').querySelectorAll('[data-fx]').forEach(function(b){ b.onclick=function(){ MK.fl.splice(+b.dataset.fx,1); files(); }; }); };
+  files();
+  $('mkFi').onchange=function(){ var bad=''; [].forEach.call(this.files,function(x){ if(MK.fl.length>=5) bad='첨부파일은 5개까지예요.'; else if(x.size>10485760) bad=x.name+' — 한 파일 10MB까지예요.'; else if(!x.size) bad=x.name+' — 빈 파일이에요.'; else MK.fl.push(x); }); this.value=''; $('mkMsg').textContent=bad; files(); };
+  $('mkClr').onclick=function(){ if(!MK.bk.length) return; MK.bk=[]; MK.it={}; MK.am=''; MK.open2=null; mkRe(); mkBk(); };
+  $('mkPr').onclick=function(){ if(!MK.bk.length){ $('mkMsg').textContent='먼저 문항을 담아 주세요.'; return; } var items=finalItems(), key={}; items.forEach(function(x){ if(x.ans) key[x.k]=x.ans; }); printAsg({title:$('mkTi').value||'과제',items:items,mode:f.kind||'',min:+f.min||0,due:$('mkD').value},key); };
+  $('mkSave').onclick=function(){ var b=this, say=function(t){ $('mkMsg').textContent=t; }; say('');
+    if(!MK.bk.length) return say('왼쪽에서 문항을 먼저 담아 주세요.');
+    if(MK.bk.length>60) return say('한 과제는 60문항까지예요. 담은 문항을 줄여 주세요.');
+    var kind=$('mkK').value, mn=Math.round(+$('mkMin').value||0); if(kind==='exam'&&!(mn>=1)) return say('제한 시간(분)을 넣어 주세요.');
+    b.disabled=true; var up=[], n=0, p=Promise.resolve();
+    MK.fl.forEach(function(x){ p=p.then(function(){ n++; return KMA.fileUp(x,function(r){ say('첨부파일 올리는 중… '+n+'/'+MK.fl.length+' ('+Math.round(r*100)+'%)'); }).then(function(m){ up.push(m); }); }); });
+    p.then(function(){ say(''); var items=finalItems(), key={}; items.forEach(function(x){ if(x.ans) key[x.k]=x.ans; }); var th=$('mkTh').value;
+      return call('saveSiteAssign',[PW,{theme:th==='__new'?'':th,title:$('mkTi').value,msg:$('mkM').value,due:$('mkD').value,cls:$('mkC').value,items:items,key:key,mode:kind,min:mn,files:up}]); })
+    .then(function(r){ if(!r||!r.ok) throw new Error((r&&r.msg)||'내지 못했어요.');
+      MK.bk=[]; MK.it={}; MK.f={}; MK.fl=[]; MK.thSet=false; MK.am=''; MK.open2=null; MK.from=null; MK.t=''; MK.th=''; TH=''; VIEW='asg'; history.replaceState(null,'','#asg'); load(); })
+    .catch(function(e){ b.disabled=false; up.forEach(function(m){ if(window.KMA&&KMA.fileDel) KMA.fileDel(m); }); say((e&&e.message)||'내지 못했어요. 다시 눌러 주세요.'); }); };
+  mkBk();
+}
+function mkBk(){
+  var L=$('mkBkL'); if(!L) return; var f=MK.f||{};
+  $('mkCnt').textContent=MK.bk.length;
+  var z=MK.bk.filter(function(k){ var it=MK.it[k]; return it&&it.nc&&!it.ans; }).length;
+  $('mkNote').innerHTML=MK.bk.length>60?'<span style="color:var(--no)">한 과제는 60문항까지예요.</span>':z?'<span style="color:var(--no)">정답이 공개되지 않은 '+z+'문항은 채점하지 않아요.</span>':'';
+  L.innerHTML=MK.bk.length?MK.bk.map(function(k,i){ var it=MK.it[k]; return '<li><div class="mk-b1" data-o2="'+esc(k)+'"><span class="n">'+(i+1)+'</span><span class="t">'+esc(it.title||'')+'<small>'+esc(srcName(k.split('|')[0]))+(it.a?' · '+esc(it.a):'')+(it.nc?(it.ans?' · 정답 '+CIRC[it.ans-1]:' · 정답 없음'):' · 서술형')+'</small></span><button type="button" class="lnk" data-up="'+i+'" aria-label="위로"'+(i?'':' disabled')+'>↑</button><button type="button" class="lnk" data-dn="'+i+'" aria-label="아래로"'+(i<MK.bk.length-1?'':' disabled')+'>↓</button><button type="button" class="lnk" data-rm="'+esc(k)+'" aria-label="빼기">✕</button></div>'+(MK.open2===k?'<div class="mk-v" id="mkV2" style="padding-left:4px"></div>':'')+'</li>'; }).join(''):'<li class="e">아직 담은 문항이 없어요.<br>왼쪽 목록에서 줄 앞 네모를 누르면 여기 모여요.</li>';
+  L.querySelectorAll('[data-o2]').forEach(function(r){ r.onclick=function(e){ if(e.target.closest('button')) return; MK.open2=MK.open2===r.dataset.o2?null:r.dataset.o2; mkBk(); }; });
+  L.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){ bkDel(b.dataset.rm); mkRe(); mkBk(); }; });
+  var mv=function(i,j){ var v=MK.bk[i]; MK.bk[i]=MK.bk[j]; MK.bk[j]=v; mkBk(); };
+  L.querySelectorAll('[data-up]').forEach(function(b){ b.onclick=function(){ mv(+b.dataset.up,+b.dataset.up-1); }; });
+  L.querySelectorAll('[data-dn]').forEach(function(b){ b.onclick=function(){ mv(+b.dataset.dn,+b.dataset.dn+1); }; });
+  if(MK.open2&&$('mkV2')&&MK.it[MK.open2]) showItem(MK.it[MK.open2],$('mkV2'));
+  /* 테마: 선생님이 고르기 전에는 담은 문항에 맞춰 저절로 */
+  var th=$('mkTh'); if(th&&!MK.thSet&&th.value!=='__new'){ var ta=MK.th||(MK.bk.length&&window.KMA&&KMA.themeAuto?KMA.themeAuto(MK.bk.map(function(k){ return MK.it[k]; }),'',''):'');
+    if(ta){ if(th.tagName==='SELECT'&&![].some.call(th.options,function(o){ return o.value===ta; })) th.insertAdjacentHTML('afterbegin','<option>'+esc(ta)+'</option>'); th.value=ta; f.th=ta; } }
 }
 function mkList(){
   var gm=MK.src==='gm', S=gm?null:SRC(), D2=window.GM_DATA, EX=GMFind.EX;
@@ -728,20 +864,17 @@ function mkList(){
   var types={}; if(!gm) S.items.forEach(function(x){ if(Object.keys(MK.a).length&&!MK.a[x.a||'(없음)']) return; var t=typeOf(x.i); if(t) types[t]=(types[t]||0)+1; });
   if(MK.t&&!types[MK.t]) types[MK.t]=0;
   var tyList=Object.keys(types).sort(function(a,b){ return types[b]-types[a]||(a<b?-1:1); }), F=MK.from;
-  var h='<p style="margin:0 0 6px"><button class="lnk" type="button" id="mkBack">← 과제 목록</button></p><h1>기출 골라 과제 만들기</h1>'+
-    '<p class="sub">어느 시험에서 고를지 정한 뒤, 낱말·제재로 찾거나 회차를 통째로 담습니다. 여러 시험의 문항을 섞어 담아도 돼요.</p>'+
-    (F?'<p class="rem">'+(F.miss?'‘'+esc(F.title)+'’은 과제 만들기 목록에 없는 문항이라 같은 유형을 찾지 못했어요. 아래에서 직접 골라 주세요.':'응답률에서 고른 <b>'+esc(F.title)+'</b>과 같은 유형(<b>'+esc(F.lab)+'</b>)에서 '+(F.got?'아직 내지 않은 <b>'+F.got+'문항</b>을 뽑아 담았어요. ‘다음: 과제 정보’에서 하나씩 보고 뺄 수 있고, 아래에서 더 골라 담아도 돼요.':'아직 내지 않은 문항을 찾지 못했어요. ‘이미 낸 문항 빼기’를 끄거나 조건을 넓혀 보세요.')+(F.area?' <span style="color:var(--sub)">이 문항은 유형 자료가 없어 같은 영역에서 골랐어요.</span>':''))+'</p>':'')+
-    '<div class="chips" role="tablist" aria-label="시험 고르기">'+SRCS.map(function(x){ return '<button type="button" class="chip'+(x.k===MK.src?' on':'')+'" data-src="'+x.k+'">'+x.n+'</button>'; }).join('')+'</div>'+
+  var h=srcSel()+
+    (F?'<p class="rem">'+(F.miss?'‘'+esc(F.title)+'’은 과제 만들기 목록에 없는 문항이라 같은 유형을 찾지 못했어요. 아래에서 직접 골라 주세요.':'응답률에서 고른 <b>'+esc(F.title)+'</b>과 같은 유형(<b>'+esc(F.lab)+'</b>)에서 '+(F.got?'아직 내지 않은 <b>'+F.got+'문항</b>을 뽑아 담았어요. 오른쪽 ‘담은 문항’에서 하나씩 보고 뺄 수 있고, 아래에서 더 골라 담아도 돼요.':'아직 내지 않은 문항을 찾지 못했어요. ‘이미 낸 문항 빼기’를 끄거나 조건을 넓혀 보세요.')+(F.area?' <span style="color:var(--sub)">이 문항은 유형 자료가 없어 같은 영역에서 골랐어요.</span>':''))+'</p>':'')+
     '<form class="mk-f" id="mkF"><input type="search" id="mkQ" placeholder="낱말·제재로 찾기 — 예: '+({gm:'훈민정음, 높임 표현',sn:'인공지능, 춘향전, 음운 변동',psat:'조선, 유전자, 강화',leet:'칸트, 계약, 확률',im:'음운, 고전 소설, 교육과정',non:'공리주의, 기후, 불평등'}[MK.src])+'" value="'+esc(MK.q)+'"><button class="btn pri" type="submit">찾기</button></form>'+
     '<div class="chips">'+Object.keys(areas).sort().map(function(a){ return '<button type="button" class="chip'+(MK.a[a]?' on':'')+'" data-a="'+esc(a)+'">'+esc(a)+'</button>'; }).join('')+'</div>'+
     '<div class="bar">'+(Object.keys(grps).length>1?'<select id="mkG"><option value="">'+(MK.src==='non'?'모든 대학':'모든 시험')+'</option>'+Object.keys(grps).sort().map(function(g){ return '<option'+(g===MK.g?' selected':'')+'>'+esc(g)+'</option>'; }).join('')+'</select>':'')+
     (tyList.length?'<select id="mkT" aria-label="문항 유형"><option value="">모든 유형</option>'+tyList.map(function(t){ return '<option value="'+esc(t)+'"'+(t===MK.t?' selected':'')+'>'+esc(t)+(types[t]?' ('+types[t]+')':'')+'</option>'; }).join('')+'</select>':'')+
     '<select id="mkY"><option value="">모든 연도</option>'+Object.keys(years).sort().reverse().map(function(y){ return '<option'+(y===MK.y?' selected':'')+'>'+y+'</option>'; }).join('')+'</select>'+
     (exList.length?'<select id="mkE"><option value="">회차 하나 고르기</option>'+exList.map(function(k){ return '<option value="'+esc(k)+'"'+(k===MK.e?' selected':'')+'>'+esc(exs[k])+'</option>'; }).join('')+'</select>':'')+
-    (MK.e?'<button class="btn sm" type="button" id="mkAllE">이 회차 모두 담기</button>':'')+
+    (MK.e?'<button class="btn sm pri" type="button" id="mkAllE">이 회차 모두 담기</button>':'')+
     '<label class="ck" title="전에 과제·모의고사로 낸 문항(지운 과제 포함)"><input type="checkbox" id="mkHide"'+(MK.hide?' checked':'')+'> 이미 낸 문항 빼기'+(nUsed?' <span style="color:var(--faint)">('+nUsed+'문항)</span>':'')+'</label></div>'+
     '<div class="bar mk-auto"><b>자동으로 고르기</b><input type="number" id="mkN" min="1" max="60" value="'+MK.n+'" aria-label="문항 수"><span>문항을</span><label class="ck"><input type="checkbox" id="mkEven"'+(MK.even?' checked':'')+'> 영역 골고루</label><button class="btn sm pri" type="button" id="mkAuto">지금 조건에서 뽑아 담기</button>'+(MK.am?'<span style="color:var(--sub);font-size:13px">'+esc(MK.am)+'</span>':'<span style="color:var(--faint);font-size:13px">위에서 시험·영역·연도·낱말을 정한 뒤 누르세요.</span>')+'</div>'+
-    '<div class="mk-bk"><span>담은 문항 <b>'+MK.bk.length+'</b>개'+(MK.bk.length>60?' <span style="color:var(--no)">· 한 과제는 60문항까지예요</span>':'')+'</span>'+(MK.bk.length?'<button class="btn pri sm" type="button" id="mkNext"'+(MK.bk.length>60?' disabled':'')+'>다음: 과제 정보 →</button><button class="btn sm" type="button" id="mkClr">비우기</button>':'<span style="color:var(--sub);font-size:13px">줄 앞 네모를 눌러 담으세요. 줄을 누르면 문항이 보여요.</span>')+'</div>'+
     '<p class="sub" style="margin:4px 0">'+(MK.q?'‘'+esc(MK.q)+'’ — ':'')+G.reduce(function(x,g){return x+g.ids.length;},0).toLocaleString()+'문항'+(pages>1?' · '+MK.page+'/'+pages+'쪽':'')+'</p>';
   h+=G.length?'<ul class="mk-l">'+G.slice((MK.page-1)*PER,MK.page*PER).map(function(g){ var id=g.ids[0], k=g.pk||id, inb=g.ids.every(bkHas), title, no, area, tx, note='';
     if(gm){ var it=D2.items[id], e=EX[it.e]; title=e.title.replace(/\s*국어\s*$/,''); no=g.ids.length>1?D2.items[g.ids[0]].n+'~'+D2.items[g.ids[g.ids.length-1]].n+'번':it.n+'번'; area=it.a||'영역 미정'; tx=it.q?esc(it.q):'<span style="color:var(--faint)">(문항 그림으로 보기)</span>'; note=e.mode==='pg'?'쪽 그림':''; }
@@ -750,11 +883,9 @@ function mkList(){
     var ut=g.ids.filter(isUsed); if(ut.length) tx='<span class="tg" style="margin-right:6px;color:var(--no)" title="'+esc((USED[keyOf(ut[0])]||[]).join(', '))+'">낸 적 있음</span>'+tx;
     return '<li><div class="mk-r" data-k="'+esc(k)+'" style="cursor:pointer"><input type="checkbox" data-bk="'+esc(g.ids.join('\n'))+'"'+(inb?' checked':'')+' aria-label="담기"><span><b>'+esc(title)+'</b></span><span class="hide">'+no+'</span><span class="tg hide">'+esc(area)+'</span><span class="tx">'+tx+'</span><span class="hide" style="color:var(--faint);font-size:12px">'+note+'</span></div>'+(MK.open===k?'<div class="mk-v" id="mkV">불러오는 중…</div>':'')+'</li>'; }).join('')+'</ul>':'<p class="empty">맞는 문항이 없어요.</p>';
   if(pages>1){ h+='<div class="bar" style="justify-content:center">'; var s0=Math.max(1,MK.page-4), e2=Math.min(pages,s0+9); for(var n=s0;n<=e2;n++) h+='<button class="btn sm'+(n===MK.page?' pri':'')+'" type="button" data-p="'+n+'">'+n+'</button>'; h+='</div>'; }
-  M.innerHTML=h;
+  $('mkL').innerHTML=h; srcBind(); mkBk();
   var again=function(){ var y=window.scrollY; mkList(); window.scrollTo(0,y); };
   var reset=function(){ MK.q=''; MK.a={}; MK.t=''; MK.from=null; MK.g=''; MK.y=''; MK.e=''; MK.page=1; MK.open=null; };
-  $('mkBack').onclick=function(){ VIEW='asg'; paint(); };
-  M.querySelectorAll('[data-src]').forEach(function(b){ b.onclick=function(){ if(MK.src===b.dataset.src) return; var q=MK.q; MK.src=b.dataset.src; reset(); MK.q=q; makeView(); }; });
   $('mkF').onsubmit=function(ev){ ev.preventDefault(); MK.q=$('mkQ').value.trim(); MK.from=null; MK.page=1; MK.open=null; mkList(); };
   if($('mkT')) $('mkT').onchange=function(){ MK.t=this.value; MK.from=null; MK.page=1; MK.open=null; again(); };
   M.querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ var a=b.dataset.a; if(MK.a[a]) delete MK.a[a]; else MK.a[a]=1; MK.from=null; MK.page=1; again(); }; });
@@ -768,9 +899,7 @@ function mkList(){
   $('mkAuto').onclick=function(){ MK.n=Math.max(1,Math.min(60,Math.round(+$('mkN').value||10))); var room=60-MK.bk.length, want=Math.min(MK.n,room);
     if(want<=0){ MK.am='한 과제는 60문항까지예요.'; return again(); }
     var got=autoPick(G,want,MK.even), nk=G.reduce(function(x,g){ return x+g.ids.filter(function(id){ return !bkHas(id)&&noKey(id); }).length; },0);
-    MK.am=!got&&nk?'여기 문항은 정답이 공개되지 않아 자동으로는 뽑지 않아요. 줄 앞 네모를 눌러 직접 담을 수는 있어요(채점은 안 돼요).':!got?'조건에 맞는 문항이 없어요. 조건을 넓히거나 ‘이미 낸 문항 빼기’를 꺼 보세요.':got<MK.n?'맞는 문항이 모자라 '+got+'문항만 담았어요.':got+'문항을 뽑아 담았어요. ‘다음: 과제 정보’에서 하나씩 보고 뺄 수 있어요.'; again(); };
-  if($('mkNext')) $('mkNext').onclick=function(){ MK.step=2; mkForm(); window.scrollTo(0,0); };
-  if($('mkClr')) $('mkClr').onclick=function(){ MK.bk=[]; MK.it={}; MK.am=''; again(); };
+    MK.am=!got&&nk?'여기 문항은 정답이 공개되지 않아 자동으로는 뽑지 않아요. 줄 앞 네모를 눌러 직접 담을 수는 있어요(채점은 안 돼요).':!got?'조건에 맞는 문항이 없어요. 조건을 넓히거나 ‘이미 낸 문항 빼기’를 꺼 보세요.':got<MK.n?'맞는 문항이 모자라 '+got+'문항만 담았어요.':got+'문항을 뽑아 담았어요. 오른쪽 ‘담은 문항’에서 하나씩 보고 뺄 수 있어요.'; again(); };
   M.querySelectorAll('[data-p]').forEach(function(b){ b.onclick=function(){ MK.page=+b.dataset.p; MK.open=null; mkList(); window.scrollTo(0,0); }; });
   M.querySelectorAll('[data-bk]').forEach(function(c){ c.onclick=function(ev){ ev.stopPropagation(); }; c.onchange=function(){ c.dataset.bk.split('\n').forEach(function(x){ if(c.checked) bkAdd(x); else bkDel(MK.src+'|'+x); }); again(); }; });
   M.querySelectorAll('.mk-r').forEach(function(r){ r.onclick=function(){ MK.open=MK.open===r.dataset.k?null:r.dataset.k; again(); }; });
@@ -796,38 +925,6 @@ function mkShow(ids){
       (d.q||[]).forEach(function(q){ if(q.n===n) h+='<img src="'+q.img+'" alt="'+n+'번">'; });
       h+='<p class="sub" style="margin:0 0 10px">'+n+'번 정답 '+(CIRC[(+D2.items[id].ans||1)-1]||'')+'</p>'; });
     el.innerHTML=h; });
-}
-function mkForm(){
-  var cls=classes(), srcN={}; SRCS.forEach(function(x){ srcN[x.k]=x.n; });
-  var X=MK.kind==='exam', dmin=MK.min||Math.max(5,Math.round(MK.bk.length*1.5)), dstr=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric'});
-  var th=MK.th||(window.KMA&&KMA.themeAuto?KMA.themeAuto(MK.bk.map(function(k){ return MK.it[k]; }),'',''):'');
-  M.innerHTML='<p style="margin:0 0 6px"><button class="lnk" type="button" id="mkB2">← 문항 더 고르기</button></p><div class="throw"><span>테마</span>'+thSel('mkTh',th)+'</div><h1>과제 정보</h1><p class="sub">담은 '+MK.bk.length+'문항을 과제나 모의고사로 냅니다. 학생은 로그인하면 오른쪽 아래 단추에서 봅니다. 객관식은 제출하면 바로 채점되고, 서술형 답은 학생 현황에서 읽을 수 있어요.</p>'+
-    '<div class="card" style="max-width:620px"><div class="grid2"><div><label class="sub" style="display:block;margin:0 0 4px">종류</label><select id="mkK" style="width:100%"><option value="">과제 · 시간 제한 없음</option><option value="exam"'+(X?' selected':'')+'>모의고사 · 정한 시간 안에</option></select></div><div><label class="sub" style="display:block;margin:0 0 4px">제한 시간(분)</label><input type="number" id="mkMin" min="1" max="300" style="width:100%" value="'+dmin+'"'+(X?'':' disabled')+'></div></div>'+
-    '<p class="sub" id="mkXN" style="margin:8px 0 0;font-size:13px"'+(X?'':' hidden')+'>모의고사는 학생이 ‘시작하기’를 누른 때부터 시간이 흐르고, 시간이 끝나면 그때까지 고른 답이 자동으로 제출돼요.</p>'+
-    '<label class="sub" style="display:block;margin:12px 0 4px">제목 <small>(고쳐 쓸 수 있어요)</small></label><input type="text" id="mkT" maxlength="60" style="width:100%" value="'+esc(dstr+(X?' 모의고사':' 국어 과제'))+'">'+
-    '<label class="sub" style="display:block;margin:12px 0 4px">안내 말(선택)</label><textarea id="mkM" maxlength="400" style="min-height:70px"></textarea>'+
-    '<div class="grid2" style="margin-top:4px"><div><label class="sub" style="display:block;margin:8px 0 4px">마감일(선택)</label><input type="date" id="mkD" style="width:100%"></div><div><label class="sub" style="display:block;margin:8px 0 4px">학급</label><select id="mkC" style="width:100%">'+(ADM?clsOpts(MK.cls||'','모든 학생'):(cls.length?clsOpts(MK.cls||cls[0],''):'<option value="">학급이 없어요</option>'))+'</select></div></div>'+
-    (!ADM&&!cls.length?'<p class="msg" style="margin:8px 0 0">먼저 ‘학생 현황’에서 학급을 만들고 학생을 넣어 주세요.</p>':'')+
-    '<div class="msg" id="mkMsg"></div><button class="btn pri" type="button" id="mkSave"'+(MK.bk.length>60||(!ADM&&!cls.length)?' disabled':'')+'>'+(X?'모의고사 내기':'과제 내기')+'</button> <button class="btn" type="button" id="mkPr">인쇄 미리 보기</button></div>'+
-    '<h2>담은 문항 <span style="font-size:13px;font-weight:400;color:var(--sub)">줄을 누르면 문항이 보여요</span></h2>'+(function(){ var z=MK.bk.filter(function(k){ var it=MK.it[k]; return it&&it.nc&&!it.ans; }).length; return z?'<p class="sub" style="margin:0 0 8px;color:var(--no)">정답이 공개되지 않은 문항이 '+z+'개 있어요. 이 문항은 채점하지 않고 점수에서 빠져요.</p>':''; })()+'<ul class="mk-l">'+MK.bk.map(function(k,i){ var it=MK.it[k]; return '<li><div class="mk-r" data-o2="'+esc(k)+'" style="grid-template-columns:34px 1fr 60px;cursor:pointer"><span style="color:var(--faint)">'+(i+1)+'</span><span>'+esc(it.title)+' <small>'+esc(srcN[k.split('|')[0]]||'')+(it.a?' · '+esc(it.a):'')+(it.nc?(it.ans?' · 정답 '+CIRC[it.ans-1]:' · <span style="color:var(--no)">정답 없음</span>'):' · 서술형')+'</small></span><button class="btn sm" type="button" data-rm="'+esc(k)+'">빼기</button></div>'+(MK.open2===k?'<div class="mk-v" id="mkV2"></div>':'')+'</li>'; }).join('')+'</ul>';
-  thBind('mkTh');
-  var keep=function(){ MK.th=$('mkTh').value==='__new'?MK.th:$('mkTh').value; MK.kind=$('mkK').value; MK.min=Math.round(+$('mkMin').value||0); MK.cls=$('mkC').value; };
-  $('mkC').onchange=keep;
-  $('mkPr').onclick=function(){ keep(); var items=finalItems(), key={}; items.forEach(function(x){ if(x.ans) key[x.k]=x.ans; }); printAsg({title:$('mkT').value||'과제',items:items,mode:MK.kind,min:MK.min,due:$('mkD').value},key); };
-  $('mkK').onchange=function(){ var x=this.value==='exam', t=$('mkT'); $('mkMin').disabled=!x; $('mkXN').hidden=!x; $('mkSave').textContent=x?'모의고사 내기':'과제 내기';
-    if(t.value===dstr+' 국어 과제'||t.value===dstr+' 모의고사') t.value=dstr+(x?' 모의고사':' 국어 과제'); keep(); };
-  $('mkMin').onchange=keep;
-  M.querySelectorAll('[data-o2]').forEach(function(r){ r.onclick=function(e){ if(e.target.closest('button')) return; keep(); MK.open2=MK.open2===r.dataset.o2?null:r.dataset.o2; var y=window.scrollY; mkForm(); window.scrollTo(0,y); }; });
-  if(MK.open2&&$('mkV2')&&MK.it[MK.open2]) showItem(MK.it[MK.open2],$('mkV2'));
-  $('mkB2').onclick=function(){ MK.step=1; makeView(); };
-  M.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){ keep(); bkDel(b.dataset.rm); if(!MK.bk.length){ MK.step=1; return makeView(); } var y=window.scrollY; mkForm(); window.scrollTo(0,y); }; });
-  $('mkSave').onclick=function(){ var b=this; $('mkMsg').textContent=''; keep();
-    if(MK.kind==='exam'&&!(MK.min>=1)){ $('mkMsg').textContent='제한 시간(분)을 넣어 주세요.'; return; }
-    b.disabled=true;
-    var items=finalItems(), key={}; items.forEach(function(x){ if(x.ans) key[x.k]=x.ans; });
-    call('saveSiteAssign',[PW,{theme:$('mkTh').value,title:$('mkT').value,msg:$('mkM').value,due:$('mkD').value,cls:$('mkC').value,items:items,key:key,mode:MK.kind,min:MK.min}]).then(function(r){
-      b.disabled=false; if(!r.ok){ $('mkMsg').textContent=r.msg||'내지 못했어요.'; return; }
-      MK.bk=[]; MK.it={}; MK.step=1; MK.kind=''; MK.min=0; MK.am=''; MK.open2=null; MK.cls=''; MK.from=null; MK.t=''; MK.th=''; TH=''; VIEW='asg'; history.replaceState(null,'','#asg'); load(); }); };
 }
 /* ---------- 선생님 관리(관리자만) ---------- */
 function admView(){
