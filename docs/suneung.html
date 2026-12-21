@@ -989,6 +989,7 @@ footer .guide details{border-color:var(--line)!important;background:none!importa
       <a class="gnb-link sub" href="./">처음 화면</a>
       <a class="gnb-link sub" href="https://docs.google.com/forms/d/e/1FAIpQLSdCkEn1SwTAvnc03M6mEtuhApm3kOqn1BMdI0A_H7iGOQREGg/viewform" target="_blank" rel="noopener">의견 보내기</a>
     </nav>
+    <span class="ink-dock" data-ink-dock hidden></span>
   </div>
 </header>
 
@@ -3802,9 +3803,15 @@ footer .guide details{border-color:var(--line)!important;background:none!importa
 <link rel="stylesheet" href="/middle-korean/css/kme-tools.css?v=93">
 <script>window.KME_TOOLS={root:"body",keyPath:true,classBtn:true};</script>
 <script src="/middle-korean/js/config.js?v=93"></script>
-<script src="/middle-korean/js/ink.js?v=111"></script>
-<script src="/middle-korean/js/live.js?v=93"></script>
-<script src="js/account.js?v=199"></script>
+<script src="/middle-korean/js/ink.js?v=121"></script>
+<script src="/middle-korean/js/live.js?v=115"></script>
+<script src="js/inkdock.js?v=200"></script><style>/* v200: 필기·수업 단추를 머리줄에 */
+.ink-dock{display:inline-flex;align-items:center;flex:none}.ink-dock[hidden]{display:none}.gnb .ink-dock{margin-left:auto;margin-right:6px;order:2;align-self:center}.gnb .gnb-menu{order:3}.gnb .inner:has(.ink-dock:not([hidden])) .gnb-menu{margin-left:0}
+.ink-bar.ink-docked{position:static!important;box-shadow:none!important;background:none!important;border:0!important;padding:0!important;gap:6px!important;flex-wrap:nowrap!important;max-width:none!important;z-index:auto!important}
+.ink-bar.ink-docked .ink-pen{width:36px!important;height:36px!important;min-width:36px;box-shadow:none!important}
+.ink-bar.ink-docked .ink-class{box-shadow:none!important;height:34px!important;background:#fff}
+</style>
+<script src="js/account.js?v=200"></script>
 <style id="v129-fav">
 .fav-btn{white-space:nowrap}
 .fav-btn.on{color:var(--brand);border-color:var(--brand);background:var(--brand-soft);font-weight:700}

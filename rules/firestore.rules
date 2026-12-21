@@ -89,7 +89,7 @@ service cloud.firestore {
         && request.resource.data.u == request.auth.uid && request.resource.data.a is string
         && eid == request.resource.data.a + '_' + request.auth.uid && nearNow(request.resource.data.at)
         && exists(doc('asg', request.resource.data.a)) && inClass(get(doc('asg', request.resource.data.a)).data);
-      allow delete: if isT();
+      allow delete: if isA() || (isT() && (!exists(doc('asg', resource.data.a)) || ownsAsg(resource.data.a)));   // v200: 다른 선생님 과제의 시작 기록은 못 지운다
     }
 
     match /notices/{nid} {
