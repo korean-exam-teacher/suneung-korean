@@ -189,7 +189,7 @@
       var e = box.querySelector('[data-bp="' + i + '"]'); if (!e) return; e.innerHTML = "<small>기출 지문 목록을 받는 중…</small>";
       KMA.snBank().then(function (S) {
         if (!e.isConnected) return; var X = [], G = {};
-        S.items.forEach(function (x) { if (!x.pk || !S.pas[x.pk]) return; var y = x.i.split("||")[0]; if (!G[y]) { G[y] = { n: x.it.title.replace(/ (독서|문학|화법|작문|언어|문법|매체|화법과 작문|언어와 매체|국어).*$/, ""), p: [], s: {} }; X.push(y); } if (!G[y].s[x.pk]) { G[y].s[x.pk] = 1; G[y].p.push([x.pk, x.a, x.s]); } });
+        S.items.forEach(function (x) { if (!x.pk || !S.pas[x.pk]) return; var y = x.i.split("||")[0]; if (!G[y]) { G[y] = { n: x.it.title.replace(/ \d+번$/, "").replace(/ (\S+[와과] \S+|\S+)$/, ""), p: [], s: {} }; X.push(y); } if (!G[y].s[x.pk]) { G[y].s[x.pk] = 1; G[y].p.push([x.pk, x.a, x.s]); } });
         X.sort().reverse();
         e.innerHTML = '<select aria-label="시험">' + X.map(function (y) { return '<option value="' + esc(y) + '">' + esc(G[y].n) + "</option>"; }).join("") + '</select><select aria-label="지문"></select><button class="qbtn sm pri" type="button">넣기</button>';
         var s = e.querySelectorAll("select"), f = function () { s[1].innerHTML = G[s[0].value].p.map(function (p) { return '<option value="' + esc(p[0]) + '">' + esc(p[1] + " · " + p[2]) + "</option>"; }).join(""); };
