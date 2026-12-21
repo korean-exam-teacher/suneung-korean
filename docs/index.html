@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ko" translate="no">
+<html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="google" content="notranslate">
+<meta charset="utf-8">
 <script src="/suneung-korean/js/gate.js?v=104"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>국어의 모든 것 · 국어 시험 기출 자료실</title>
@@ -61,18 +61,7 @@ footer .old{color:var(--sub);font-size:14px;margin-right:8px}
     <a class="dim" href="https://docs.google.com/forms/d/e/1FAIpQLSdCkEn1SwTAvnc03M6mEtuhApm3kOqn1BMdI0A_H7iGOQREGg/viewform" target="_blank" rel="noopener">의견 보내기</a>
   </nav>
   <span class="ink-dock" data-ink-dock hidden></span>
-</header><div id="studentWork" hidden style="text-align:center;padding:10px;border-bottom:1px solid var(--line)"><a href="writing.html" style="color:var(--brand)">나의 수행평가</a></div>
-<nav id="teacherStudio" hidden aria-label="교사 연구실">
-  <strong class="old">교사 연구실</strong>
-  <a href="writing.html">수행평가</a><a href="studio.html?v=205#lesson">평가 연습실</a>
-  <a href="studio.html?v=205#lab">기출 연구실</a>
-</nav>
-<style>
-#teacherStudio:not([hidden]){display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,32px);padding:3px 6px;border-bottom:1px solid #748c9a33;font-size:clamp(13px,3.6vw,15px);color:var(--sub);flex-wrap:wrap}
-#teacherStudio strong{font-weight:600;color:var(--text);padding-right:clamp(8px,3vw,32px);border-right:1px solid #748c9a55}
-#teacherStudio a{padding:11px 4px;color:inherit}
-#teacherStudio a:hover,#teacherStudio a:focus-visible{color:var(--text);text-decoration:underline;text-underline-offset:5px}
-</style>
+</header>
 <section class="hero">
   <div class="yb-pan" lang="okm" aria-label="용비어천가 제2장"><span><b>불</b><b>휘</b><i class="sp"></i><b>기</b><b>픈</b><i class="sp"></i><b>남</b><b>ᄀᆞᆫ</b><i class="sp"></i><b>ᄇᆞ</b><b>ᄅᆞ</b><b>매</b><i class="sp"></i><b>아</b><b>니</b><i class="sp"></i><b>뮐</b><b>ᄊᆡ</b></span><span><b>곶</b><i class="sp"></i><b>됴</b><b>코</b><i class="sp"></i><b>여</b><b>름</b><i class="sp"></i><b>하</b><b>ᄂᆞ</b><b>니</b></span><span><b>ᄉᆡ</b><b>미</b><i class="sp"></i><b>기</b><b>픈</b><i class="sp"></i><b>므</b><b>른</b><i class="sp"></i><b>ᄀᆞ</b><b>ᄆᆞ</b><b>래</b><i class="sp"></i><b>아</b><b>니</b><i class="sp"></i><b>그</b><b>츨</b><b>ᄊᆡ</b></span><span><b>내</b><b>히</b><i class="sp"></i><b>이</b><b>러</b><i class="sp"></i><b>바</b><b>ᄅᆞ</b><b>래</b><i class="sp"></i><b>가</b><b>ᄂᆞ</b><b>니</b></span></div>
   <span class="yb-cap">「용비어천가」 제2장</span>
@@ -136,14 +125,5 @@ footer .old{color:var(--sub);font-size:14px;margin-right:8px}
 .stages{margin-top:14px!important;padding:0 12px 16px!important;gap:10px!important}
 footer{padding:12px 12px 16px!important}
 </style>
-<script>
-(function(){
-  const studio = document.getElementById('teacherStudio');
-  const sync = () => { document.getElementById('studentWork').hidden = !window.KMA?.user?.() || ['teacher','admin'].includes(window.KMA?.role?.()); studio.hidden = !(window.KMA?.user?.() && ['teacher','admin'].includes(window.KMA?.role?.())); };
-  sync();
-  window.addEventListener('pageshow',sync);
-  new MutationObserver(sync).observe(document.querySelector('[data-kma-tnav]'),{childList:true,subtree:true});
-})();
-</script>
 </body>
 </html>
