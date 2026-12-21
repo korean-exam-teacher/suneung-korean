@@ -2376,6 +2376,7 @@ function renderExamView(filtered){
     <div class="tools" style="margin-top:12px">
       <span class="grp">글자 크기 <button type="button" class="sz" data-sz="-1" aria-label="글자 작게">가-</button><button type="button" class="sz" data-sz="1" aria-label="글자 크게">가+</button></span>
       <label><input type="checkbox" id="linesToggle" ${prefs.lines?'checked':''}> 문장마다 줄 바꾸기 (산문 지문)</label>
+      <label title="켜면 지문마다 ‘나란히 보기’ 단추가 생깁니다. 다른 회차의 지문도 고를 수 있습니다."><input type="checkbox" id="pairToggle" ${window.PAIR_ON && PAIR_ON()?'checked':''}> 지문 나란히 보기</label>
     </div>
     ${groups.map((g,gi)=>`
       <article class="pg">
@@ -2385,7 +2386,7 @@ function renderExamView(filtered){
           <span class="pg-topic">${escapeHtml(g.소재)}</span>
           <span class="pg-field">${escapeHtml(g.분야||'')}</span>
           ${g.작품.length ? `<span class="pg-works">${escapeHtml(g.작품.join(' / '))}</span>` : ''}
-          ${g.지문범위==='(독립 문항)' ? '' : favBtnHtml(state.exam+'||'+g.영역+'||'+g.지문범위, '즐겨찾기')}
+          ${g.지문범위==='(독립 문항)' ? '' : favBtnHtml(state.exam+'||'+g.영역+'||'+g.지문범위, '즐겨찾기') + `<button type="button" class="btn-plain pair-open" data-pk="${escapeHtml(state.exam+'||'+g.영역+'||'+g.지문범위)}">나란히 보기</button>`}
           <button type="button" class="btn-plain bk-group ${g.items.every(it=>inBasket(itemKey(it)))?'on':''}" data-keys="${g.items.map(it=>encodeURIComponent(itemKey(it))).join(',')}">${bkGroupLabel(g.items.map(itemKey))}</button>
         </div>
         ${g.지문범위==='(독립 문항)' ? '' : `<div class="pg-body">${passageBlockHtml(state.exam, g)}</div>`}
@@ -3853,6 +3854,7 @@ footer .guide details{border-color:var(--line)!important;background:none!importa
 .ink-bar.ink-docked .ink-class{box-shadow:none!important;height:34px!important;background:#fff}
 </style>
 <script src="js/account.js?v=201"></script>
+<script src="js/pair.js?v=207"></script>
 <style id="v129-fav">
 .fav-btn{white-space:nowrap}
 .fav-btn.on{color:var(--brand);border-color:var(--brand);background:var(--brand-soft);font-weight:700}
