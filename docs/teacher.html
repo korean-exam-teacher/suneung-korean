@@ -59,6 +59,11 @@ ul.ev{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}ul.ev li
 .thp{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0}.thp button{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}.thp button small{color:var(--sub)}.thp button.on{background:var(--brand);border-color:var(--brand);color:#fff}.thp button.on small{color:#fff}
 .adm-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:14px}.adm-bar .sp{flex:1}.adm-bar #selTh{width:210px}
 /* v199: 과제 목록 한 줄 요약 · 거르기 */
+/* v208: 과제 유형 묶음 */
+.gp{border-top:1px solid var(--line)}.gp:last-of-type{border-bottom:1px solid var(--line)}.gps{margin-top:16px}
+.gp>summary{display:flex;align-items:center;gap:10px;padding:14px 4px;font-size:17px;font-weight:700;cursor:pointer;list-style:none}.gp>summary::-webkit-details-marker{display:none}
+.gp>summary::before{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 2px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(-45deg)}.gp[open]>summary::before{transform:rotate(45deg)}
+.gp>summary small{font-size:14px;font-weight:500;color:var(--sub)}.gp .gr{margin-left:auto;font-size:13.5px;font-weight:400;color:var(--sub)}.gp .asg{margin-bottom:8px;padding:12px 16px}.gp .asg:last-child{margin-bottom:14px}
 .who-sw{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 0}
 .hb{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface)}.hb-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px;font-size:14px}
 .hb-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.hb1{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:13px;padding:9px 11px;cursor:pointer;min-height:44px}
@@ -133,7 +138,7 @@ select.cadd{width:92px;padding:4px 6px;font-size:13px;color:var(--sub)}
 <body>
 <header class="top"><span class="crumb"><a class="brand" href="/suneung-korean/">국어의 모든 것</a><i aria-hidden="true">›</i><a class="brand here" href="teacher.html" aria-current="page">선생님 화면</a></span><nav id="nav" hidden><a class="home" href="/suneung-korean/">처음 화면</a><button type="button" data-v="st" class="on">학생 현황</button><button type="button" data-v="asg">과제</button><button type="button" data-v="rs">응답률</button><button type="button" data-v="nt">공지</button><button type="button" data-v="adm" id="admTab" hidden>선생님 관리</button><button type="button" id="out">로그아웃</button></nav></header>
 <main class="wrap" id="main"></main>
-<script src="js/account.js?v=201" data-noui></script>
+<script src="js/account.js?v=208" data-noui></script>
 <script>
 (function(){
 /* account.js 와 같은 서버 주소를 쓴다 */
@@ -340,7 +345,7 @@ function thLoad(){ return window.KMA&&KMA.themeList?KMA.themeList().then(functio
 function thDl(id){ return '<datalist id="'+id+'">'+thList().map(function(t){ return '<option value="'+esc(t)+'">'; }).join('')+'</datalist>'; }
 /* v199: 과제 목록 — 과제마다 한 줄 요약(제출률 막대·평균·마감)만 보이고 '펼치기'를 누르면 제출 표가 열린다.
    위쪽에서 학급·상태(진행 중/마감 지남)·찾기로 거른다. 고치기·지우기·다시 풀게 하기는 과제를 낸 선생님과 관리자만 */
-var AF={cls:'',st:'',q:'',who:''}, OPA={};
+var AF={cls:'',st:'',q:'',who:''}, OPA={}, GOP={};
 function hm(t){ if(!t) return '–'; var d=new Date(t); return (d.getMonth()+1)+'.'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
 function dlOfA(a){ if(a.dl) return a.dl; var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(a.due||''); return m?Date.UTC(+m[1],+m[2]-1,+m[3],23,59,59,999)-9*3600000:0; }
 function mineA(a){ return ADM||a.by===(D.me&&D.me.uid); }
@@ -364,12 +369,20 @@ function csvAsg(a){
   var l=document.createElement('a'); l.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(function(r){ return r.map(q).join(','); }).join('\r\n')],{type:'text/csv'}));
   l.download=('점수표_'+a.title+'_'+(a.cls||'모든 학생')).replace(/[\\\/:*?"<>|]/g,' ')+'.csv'; document.body.appendChild(l); l.click(); setTimeout(function(){ URL.revokeObjectURL(l.href); l.remove(); },4000); }
 /* 복사해서 다시 내기 — 문항·정답·테마·안내 말을 담은 채 과제 만들기 화면으로 */
-function copyAsg(a){
+/* v208: only = 담을 문항의 열쇠 목록 — 많이 틀린 문항만. 같은 지문의 첫 문항에만 지문 글이 있으므로, 빠지는 문항이 들고 있던 지문을 남는 문항에 옮겨 담는다 */
+function pickItems(a,only){ if(!only) return a.items||[]; var P={};
+  (a.items||[]).forEach(function(it){ var t=it.txt; if(t&&t.pk&&t.pas&&!P[t.pk]) P[t.pk]=t; });
+  return (a.items||[]).filter(function(it){ return only.indexOf(it.k)>=0; }).map(function(it){ var t=it.txt; if(!t||!t.pk||t.pas||!P[t.pk]) return it; var x=JSON.parse(JSON.stringify(it)); x.txt.pas=P[t.pk].pas; if(P[t.pk].brs) x.txt.brs=P[t.pk].brs; return x; }); }
+function lowRows(a){ return rsOfAsg(a).filter(function(r){ return r.ans&&r.n&&r.ok/r.n*100<LOW; }); }
+function lowBar(a){ var R=rsOfAsg(a).filter(function(r){ return r.ans&&r.n; }), n=lowRows(a).length; if(!R.length||!can('asg')) return '';
+  return '<div class="row2" style="margin-top:12px"><label>정답률 <select id="lowP" style="width:auto">'+[30,40,50,60,70,80].map(function(p){ return '<option value="'+p+'"'+(p===LOW?' selected':'')+'>'+p+'%</option>'; }).join('')+'</select> 미만인 문항 <b>'+n+'개</b></label><button class="btn sm pri" type="button" data-low="'+esc(a.id)+'"'+(n?'':' disabled')+'>이 문항만 다시 내기</button></div>'; }
+var LOW=60;
+function copyAsg(a,only){
   MK.bk=[]; MK.it={}; MK.fl=[]; MK.open2=null; MK.am=''; MK.from=null; MK.thSet=true;
-  (a.items||[]).forEach(function(it,i){ var k='cp|'+i+'|'+it.k, x=JSON.parse(JSON.stringify(it)); if(x.nc&&(a.key||{})[it.k]) x.ans=a.key[it.k]; x._cp=1; MK.bk.push(k); MK.it[k]=x; });
+  pickItems(a,only).forEach(function(it,i){ var k='cp|'+i+'|'+it.k, x=JSON.parse(JSON.stringify(it)); if(x.nc&&(a.key||{})[it.k]) x.ans=a.key[it.k]; x._cp=1; MK.bk.push(k); MK.it[k]=x; });
   var r=(a.items||[]).map(function(it){ return remSrc(it.k); }).filter(Boolean)[0];
   MK.src=r?r.src:'sn'; MK.step=1; MK.page=1; MK.open=null; MK.q=''; MK.a={}; MK.t=''; MK.g=''; MK.y=''; MK.e='';
-  MK.f={th:thOf(a),title:a.title+' (다시)',msg:a.msg||'',cls:a.cls||'',kind:a.mode==='exam'?'exam':'',min:a.min||''}; MK.th=thOf(a);
+  MK.f={th:thOf(a),title:a.title+(only?' (틀린 문항 다시)':' (다시)'),msg:only?'':a.msg||'',cls:a.cls||'',kind:!only&&a.mode==='exam'?'exam':'',min:only?'':a.min||''}; MK.th=thOf(a);
   VIEW='make'; history.replaceState(null,'','#asg'); paint(); window.scrollTo(0,0); }
 /* v200: 부장(관리자) 한눈에 — 선생님마다 낸 과제·진행 중·제출률. 누르면 그 선생님 과제만 */
 function headBoard(){ var now=Date.now(), G={}, order=[];
@@ -387,14 +400,14 @@ function asgView(){
   var TL=thList(), DEF=window.KMA&&KMA.themeDefault?KMA.themeDefault():[]; if(THS) THS.forEach(function(t){ if(!cnt[t]&&(DEF.indexOf(t)<0||t===TH)){ cnt[t]=0; order.push(t); } });   /* 빈 테마는 선생님이 만든 것만 보인다 */
   order.sort(function(x,y){ var i=TL.indexOf(x), j=TL.indexOf(y); return (i<0?99:i)-(j<0?99:j)||x.localeCompare(y,'ko'); });
   if(TH&&cnt[TH]==null) TH='';
-  var h='<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>과제</h1><p class="sub" style="margin:0">과제는 여기 한 곳에서 냅니다. 과제마다 한 줄로 보이고, ‘펼치기’를 누르면 누가 냈는지 보여요.</p></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="thGo" title="과제를 묶을 테마를 만들고, 이름을 바꾸고, 지워요">테마 관리</button><button class="btn pri" type="button" id="mkGo">＋ 새 과제 만들기</button></span></div>';
+  var h='<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>과제</h1><p class="sub" style="margin:0">유형 이름을 누르면 접고 펼 수 있어요.</p></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="thGo" title="과제를 묶을 테마를 만들고, 이름을 바꾸고, 지워요">테마 관리</button><button class="btn pri" type="button" id="mkGo">＋ 새 과제 만들기</button></span></div>';
   if(!D.asg.length&&!THS){ M.innerHTML=h+'<p class="empty">아직 낸 과제가 없어요.</p>'; $('mkGo').onclick=function(){ VIEW='new'; paint(); }; $('thGo').onclick=function(){ VIEW='th'; paint(); }; return; }
   if(!ADM&&nOth) h+='<div class="who-sw"><span class="seg" role="group" aria-label="누가 낸 과제">'+[['','내가 낸 과제',nOwn],['oth','우리 반에 다른 선생님이 낸 과제',nOth]].map(function(x){ return '<button type="button" data-who="'+x[0]+'" aria-pressed="'+(AF.who===x[0])+'"'+(AF.who===x[0]?' class="on"':'')+'>'+x[1]+' <small>'+x[2]+'</small></button>'; }).join('')+'</span>'+(AF.who==='oth'?'<span class="sub" style="margin:0">다른 선생님 과제는 보기만 할 수 있어요.</span>':'')+'</div>';
   if(ADM) h+=headBoard();
-  h+='<div class="thp" role="tablist" aria-label="테마">'+[['','전체',B.length]].concat(order.map(function(t){ return [t,t,cnt[t]]; })).map(function(x){ return '<button type="button" role="tab" data-th="'+esc(x[0])+'" aria-selected="'+(TH===x[0])+'"'+(TH===x[0]?' class="on"':'')+'>'+esc(x[1])+' <small>'+x[2]+'</small></button>'; }).join('')+'</div>';
   var CL=[]; B.forEach(function(a){ if(a.cls&&CL.indexOf(a.cls)<0) CL.push(a.cls); }); CL.sort();
   var now=Date.now();
   h+='<div class="af"><label>학급 <select id="afC"><option value="">모든 학급</option>'+CL.map(function(c){ return '<option'+(AF.cls===c?' selected':'')+'>'+esc(c)+'</option>'; }).join('')+'</select></label>'+
+    (order.length>1||TH?'<label>테마 <select id="afT"><option value="">모든 테마</option>'+order.map(function(t){ return '<option value="'+esc(t)+'"'+(TH===t?' selected':'')+'>'+esc(t)+' ('+cnt[t]+')</option>'; }).join('')+'</select></label>':'')+
     '<span class="seg" role="group" aria-label="상태">'+[['','전체'],['go','진행 중'],['past','마감 지남'],['left','안 낸 학생 있음']].map(function(x){ return '<button type="button" data-af="'+x[0]+'" aria-pressed="'+(AF.st===x[0])+'"'+(AF.st===x[0]?' class="on"':'')+'>'+x[1]+'</button>'; }).join('')+'</span>'+
     '<input type="search" id="afQ" placeholder="제목으로 찾기" value="'+esc(AF.q)+'" aria-label="제목으로 찾기"></div>';
   var L=B.filter(function(a){ if(TH&&thOf(a)!==TH) return false; if(AF.cls&&a.cls&&a.cls!==AF.cls) return false;   /* v200: '모든 학생'에게 낸 과제는 어느 학급을 골라도 보인다 */ if(AF.q&&String(a.title||'').indexOf(AF.q)<0) return false;
@@ -402,7 +415,7 @@ function asgView(){
     if(AF.st==='left'){ var au=audOf(a); if(!au.some(function(r){ return !r.sub[a.id]; })) return false; } return true; });
   var nSel=L.filter(function(a){ return SEL[a.id]; }).length;
   if(ADM) h+='<div class="adm-bar"><label><input type="checkbox" id="selAll"'+(nSel&&nSel===L.length?' checked':'')+'> 보이는 과제 모두 고르기</label><span class="sp"></span><span id="selN">'+(nSel?nSel+'개 고름':'고른 과제 없음')+'</span><label>옮길 테마 '+thSel('selTh',TH||'')+'</label><button class="btn sm" type="button" id="selMv"'+(nSel?'':' disabled')+'>테마 옮기기</button><button class="btn sm" type="button" id="selDel"'+(nSel?'':' disabled')+'>고른 과제 지우기</button><span class="msg" id="selMsg" style="margin:0"></span></div>';
-  h+='<div style="margin-top:14px">'+L.slice().reverse().map(function(a){
+  var cardA=function(a){
     var aud=audOf(a), done=aud.filter(function(r){return r.sub[a.id];});
     var sc=done.filter(function(r){ return r.sub[a.id].n; }), avg=sc.length?Math.round(sc.reduce(function(x,r){return x+r.sub[a.id].sc/r.sub[a.id].n;},0)/sc.length*100)+'%':'–';
     var X=a.mode==='exam', going=X?aud.filter(function(r){ return !r.sub[a.id]&&r.ex&&r.ex[a.id]; }):[], rest=aud.filter(function(r){return !r.sub[a.id]&&going.indexOf(r)<0;});
@@ -411,7 +424,7 @@ function asgView(){
     var dTag=!dl?'<span class="tg">마감 없음</span>':past?'<span class="tg">마감 지남 '+esc(a.due.slice(5).replace('-','.'))+'</span>':'<span class="tg'+(dd<=1?' no':'')+'">마감 '+esc(a.due.slice(5).replace('-','.'))+(dd<=7?' · '+(dd<=0?'오늘':'D-'+dd):'')+'</span>';
     var opts=(a.ka?'정답은 마감 뒤 공개':'');
     var o='<div class="asg'+(SEL[a.id]?' sel':'')+(op?' op':'')+'"><div class="ah">'+(ADM?'<input type="checkbox" class="asel" data-sel="'+esc(a.id)+'"'+(SEL[a.id]?' checked':'')+' aria-label="이 과제 고르기">':'')+
-      '<div class="at"><div class="thtag">'+esc(thOf(a))+'</div><h3>'+esc(a.title)+(X?' <span class="tag">모의고사 '+a.min+'분</span>':'')+'</h3><div class="meta">'+(a.kind==='form'?'과제방':a.items.length+'문항')+((a.files||[]).length?' · 첨부 '+a.files.length+'개':'')+' · '+(a.cls?esc(a.cls):'모든 학생')+' · 낸 날 '+day(a.created)+(opts?' · '+opts:'')+(ADM||!mine?' · <span class="byw">'+esc(tnm(a.by,a))+(a.by&&a.by!==me?' 선생님':'')+'</span>':'')+'</div></div>'+
+      '<div class="at"><h3>'+esc(a.title)+(X?' <span class="tag">모의고사 '+a.min+'분</span>':'')+'</h3><div class="meta">'+(a.kind==='form'?(thOf(a)==='과제방'?'과제방':esc(thOf(a))):esc(thOf(a))+' · '+a.items.length+'문항')+(a.wall?' · 담벼락 공개 중':'')+((a.files||[]).length?' · 첨부 '+a.files.length+'개':'')+' · '+(a.cls?esc(a.cls):'모든 학생')+' · 낸 날 '+day(a.created)+(opts?' · '+opts:'')+(ADM||!mine?' · <span class="byw">'+esc(tnm(a.by,a))+(a.by&&a.by!==me?' 선생님':'')+'</span>':'')+'</div></div>'+
       '<div class="as">'+dTag+'<div class="pb" title="제출 '+done.length+'/'+aud.length+'"><i style="width:'+pc+'%"></i></div><span class="pn"><b>'+done.length+'/'+aud.length+'</b> 제출'+(a.kind==='form'?'':' · 평균 '+avg)+(nLate?' · 늦게 '+nLate:'')+'</span>'+
       (a.kind==='seo'?'':'<button class="btn sm" type="button" data-cp="'+esc(a.id)+'" title="문항·정답·첨부를 담은 채 새 과제 만들기 화면을 열어요. 학급·마감일만 바꿔 다시 낼 수 있어요.">복사</button>')+
       '<button class="btn sm" type="button" data-op="'+esc(a.id)+'" aria-expanded="'+op+'">'+(op?'접기':'펼치기')+'</button></div></div>';
@@ -419,16 +432,23 @@ function asgView(){
       o+='<div class="ab">'+(ed?'<div class="ed2"><label>제목 <input type="text" id="edT" maxlength="60" value="'+esc(a.title)+'"></label><label>테마 '+thSel('edTh',thOf(a))+'</label><label>마감일 <input type="date" id="edD" value="'+esc(a.due||'')+'"></label>'+
           '<label class="w">안내 말 <textarea id="edM" maxlength="400">'+esc(a.msg||'')+'</textarea></label>'+(a.kind==='form'?'':'<label class="ck"><input type="checkbox" id="edKa"'+(a.ka?' checked':'')+'> 정답은 마감일이 지난 뒤에 보여 주기</label>')+'<input type="checkbox" id="edLk" hidden><small class="lk-n">마감일이 지나면 학생은 더 풀 수 없어요.</small>'+
           '<div class="bar"><button class="btn sm pri" type="button" id="edOk">저장</button><button class="btn sm" type="button" id="edNo">취소</button><span class="msg" id="edMsg" style="margin:0"></span></div></div>':'')+
-        '<div class="row2"><a class="btn sm" href="/suneung-korean/#asg='+esc(a.id)+'" title="학생이 보는 과제 화면을 그대로 열어요. 수업을 열면 학생 화면에도 같이 떠요." style="text-decoration:none">함께 풀기</a>'+(a.kind==='seo'?'<a class="btn sm" href="/seonsul-korean/#/g/'+esc(a.id)+'" title="채점 기준표로 채점하는 화면(서·논술형)" style="text-decoration:none">기준표로 채점</a>':'')+(a.kind==='form'?'<a class="btn sm pri" href="collect.html#f='+esc(a.id)+'" style="text-decoration:none">모은 표 보기</a>':'<button class="btn sm" type="button" data-pr="'+esc(a.id)+'">인쇄</button><button class="btn sm" type="button" data-rs="'+esc(a.id)+'">'+(RSOPEN===a.id?'응답률 닫기':'문항별 응답률')+'</button><button class="btn sm" type="button" data-csv="'+esc(a.id)+'">점수표 받기(CSV)</button>')+
+        '<div class="row2"><a class="btn sm" href="/suneung-korean/#asg='+esc(a.id)+'" title="학생이 보는 과제 화면을 그대로 열어요. 수업을 열면 학생 화면에도 같이 떠요." style="text-decoration:none">함께 풀기</a>'+(a.kind==='seo'?'<a class="btn sm" href="/seonsul-korean/#/g/'+esc(a.id)+'" title="채점 기준표로 채점하는 화면(서·논술형)" style="text-decoration:none">기준표로 채점</a>':'')+(a.kind==='form'?'<a class="btn sm pri" href="collect.html#f='+esc(a.id)+'" style="text-decoration:none">제출물 보기</a>':'<button class="btn sm" type="button" data-pr="'+esc(a.id)+'">인쇄</button><button class="btn sm" type="button" data-rs="'+esc(a.id)+'">'+(RSOPEN===a.id?'응답률 닫기':'문항별 응답률')+'</button><button class="btn sm" type="button" data-csv="'+esc(a.id)+'">점수표 받기(CSV)</button>')+
         '<span class="sp"></span>'+(mine&&!ed?'<button class="btn sm" type="button" data-ed="'+esc(a.id)+'">고치기</button><button class="btn sm" type="button" data-del="'+esc(a.id)+'">지우기</button>':'')+'</div>'+
         (going.length?'<div class="meta" style="margin-top:8px">푸는 중: '+going.map(function(r){return esc(r.name||r.id);}).join(', ')+'</div>':'')+
         (rest.length?'<div class="meta" style="margin-top:8px">아직 안 낸 학생 '+rest.length+'명: '+rest.map(function(r){return esc(r.name||r.id);}).join(', ')+'</div>':'')+
-        (RSOPEN===a.id?rsTable(rsOfAsg(a),true):'')+
+        (RSOPEN===a.id?lowBar(a)+rsTable(rsOfAsg(a),true):'')+
         (done.length?'<div class="tw" style="margin-top:10px"><table><thead><tr><th>이름(아이디)</th><th class="num">점수</th><th>제출</th><th>'+(X?'걸린 시간':'제때 냈나')+'</th>'+(mine?'<th></th>':'')+'</tr></thead><tbody>'+done.map(function(r){ var d=r.sub[a.id]; return '<tr data-id="'+esc(r.id)+'"><td>'+esc(who(r.id))+'</td><td class="num">'+(d.n?d.sc+'/'+d.n:a.kind==='form'?'과제방':'서술형')+'</td><td>'+hm(d.at)+'</td><td>'+stOf(r,a)+'</td>'+(mine?'<td><button class="lnk" type="button" data-rz="'+esc(a.id)+'|'+esc(r.uid)+'" title="이 학생의 제출을 지워 다시 풀게 해요">다시 풀게 하기</button></td>':'')+'</tr>'; }).join('')+'</tbody></table></div>':'')+'</div>';
     }
     return o+'</div>';
-  }).join('')+'</div>';
+  };
+  /* v208: 유형별 묶음 — 진행 중인 과제가 있는 유형만 처음부터 펴 두고, 거르거나 찾는 중이면 모두 편다 */
+  var GT={}, flt=!!(AF.q||AF.st||TH||AF.cls); L.slice().reverse().forEach(function(a){ var k=KMA.typeOf(a); (GT[k]=GT[k]||[]).push(a); });
+  h+='<div class="gps">'+KMA.types.filter(function(k){ return GT[k]; }).map(function(k){
+    var on=GT[k].filter(function(a){ var d=dlOfA(a); return !d||now<=d; }).length, op=flt||(GOP[k]==null?on>0:GOP[k]);
+    return '<details class="gp" data-gp="'+esc(k)+'"'+(op?' open':'')+'><summary>'+esc(k)+' <small>'+GT[k].length+'</small><span class="gr">'+(on?'진행 중 '+on:'모두 마감')+'</span></summary>'+GT[k].map(cardA).join('')+'</details>'; }).join('')+'</div>';
   M.innerHTML=h;
+  M.querySelectorAll('.gp>summary').forEach(function(s){ s.onclick=function(){ GOP[s.parentNode.dataset.gp]=!s.parentNode.open; }; });
+  if($('afT')) $('afT').onchange=function(){ TH=this.value; SEL={}; EDIT=null; keepY(); };
   $('mkGo').onclick=function(){ VIEW='new'; history.replaceState(null,'','#new'); paint(); };
   $('thGo').onclick=function(){ VIEW='th'; history.replaceState(null,'','#asg'); paint(); };
   thBind('selTh'); thBind('edTh');
@@ -563,6 +583,8 @@ function rsTable(rows,inAsg){
 function rsFind(k){ var it=null; (D.asg||[]).forEach(function(a){ (a.items||[]).forEach(function(x){ if(x.k===k) it=x; }); });
   if(!it){ var m=/^adv:gm:(.+)-(\d+)$/.exec(k); if(m) it={k:k,gm:{e:m[1],n:+m[2]}}; } return it; }
 function rsBind(){
+  if($('lowP')) $('lowP').onchange=function(){ LOW=+this.value; var y=window.scrollY; paint(); window.scrollTo(0,y); if($('lowP')) $('lowP').focus(); };
+  M.querySelectorAll('[data-low]').forEach(function(b){ b.onclick=function(){ var a=D.asg.filter(function(x){ return x.id===b.dataset.low; })[0]; if(a) copyAsg(a,lowRows(a).map(function(r){ return r.k; })); }; });
   M.querySelectorAll('[data-rem]').forEach(function(b){ b.onclick=function(){ b.disabled=true; remedy(b.dataset.rem,b.dataset.remt); }; });
   M.querySelectorAll('[data-rxs]').forEach(function(b){ b.onclick=function(){ RS.fit=!RS.fit; try{ localStorage.setItem('kma.rsfit',RS.fit?'1':'0'); }catch(e){} var y=window.scrollY; paint(); window.scrollTo(0,y); }; });
   M.querySelectorAll('tr[data-rk]').forEach(function(tr){ tr.onclick=function(){ RS.open=RS.open===tr.dataset.rk?null:tr.dataset.rk; var y=window.scrollY; paint(); window.scrollTo(0,y); }; });
