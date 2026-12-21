@@ -146,3 +146,10 @@ body.fig .read{padding-bottom:45vh}
 body.locked .figbtn{opacity:.45}
 body.locked .figbtn::before{background:#C7C7CC}
 body.locked .bar .tog{color:var(--mute)}
+
+/* v203: 문제은행 팝업(시각적으로 이해하기) 안에서 */
+body.pop #back{visibility:hidden}
+body.pop .bar{height:48px}
+body.pop .intro{font-size:15px;margin:0 0 28px}
+body.pop .title{font-size:clamp(26px,3.2vw,38px);margin-bottom:12px}
+body.pop .read{padding-top:28px}
