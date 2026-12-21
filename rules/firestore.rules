@@ -93,6 +93,13 @@ service cloud.firestore {
       allow delete: if isA() || (isT() && (!exists(doc('asg', resource.data.a)) || ownsAsg(resource.data.a)));   // v200: 다른 선생님 과제의 시작 기록은 못 지운다
     }
 
+    // v208: 과제방 담벼락 — 과제를 낸 선생님(관리자)이 공개한 글만 담긴다. 그 학급에서 그 과제를 낸 학생만 읽는다
+    match /walls/{aid} {
+      allow get: if isT() || (signed() && exists(doc('asg', aid)) && inClass(get(doc('asg', aid)).data)
+        && exists(doc('subs', aid)) && request.auth.uid in get(doc('subs', aid)).data);
+      allow list: if false;
+      allow write: if ownsAsg(aid);
+    }
     match /notices/{nid} {
       allow read: if signed();
       allow write: if isT();
