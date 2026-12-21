@@ -97,7 +97,7 @@
       '<label>기한<input type="date" id="cD" min="' + dayOf() + '"></label></div>' +
       '<label>안내 말<input id="cG" maxlength="400" placeholder="목록에 한 줄로 보여요(선택)" value="' + esc(c0.msg || "") + '"></label>' +
       '<label>과제 내용<textarea id="cBody" maxlength="4000" rows="6" placeholder="학생에게 보일 과제 설명을 적어 주세요. 링크를 적으면 눌러서 열 수 있어요.">' + esc(c0.body || "") + "</textarea></label>" +
-      '<div class="cfi"><span>첨부파일 <small>한 파일 10MB까지 · 5개까지</small></span><label class="qbtn sm">파일 고르기<input type="file" id="cFi" multiple hidden></label><ul id="cFl"></ul></div>' +
+      '<div class="cfi"><span>첨부파일 <small>한 파일 10MB · 모두 합쳐 20MB · 5개까지</small></span><label class="qbtn sm">파일 고르기<input type="file" id="cFi" multiple hidden></label><ul id="cFl"></ul></div>' +
       '<h3 class="cqh">학생에게 받을 것 <small>없으면 물음을 모두 빼세요 — 학생은 ‘확인했어요’만 눌러요</small></h3><div id="cQ" class="cqs"></div>' +
       '<div class="cb"><button class="qbtn" type="button" id="cA">물음 더하기</button><span class="sp"></span><button class="qbtn pri" type="submit" id="cGo">학급에 내기</button></div><p class="qmsg" id="cM" role="alert"></p></form>';
     function paint(focus) {
@@ -127,7 +127,7 @@
     files();
     $("cFi").onchange = function () {
       var bad = "";
-      [].forEach.call(this.files, function (f) { if (F.length + FN.length >= 5) bad = "첨부파일은 5개까지예요."; else if (f.size > 10485760) bad = f.name + " — 한 파일 10MB까지예요."; else if (!f.size) bad = f.name + " — 빈 파일이에요."; else FN.push(f); });
+      [].forEach.call(this.files, function (f) { if (F.length + FN.length >= 5) bad = "첨부파일은 5개까지예요."; else if (f.size > 10485760) bad = f.name + " — 한 파일 10MB까지예요."; else if (F.concat(FN).reduce(function (t, x) { return t + (+x.size || 0); }, 0) + f.size > 20971520) bad = f.name + " — 첨부파일은 모두 합쳐 20MB까지예요(v199)."; else if (!f.size) bad = f.name + " — 빈 파일이에요."; else FN.push(f); });
       this.value = ""; $("cM").textContent = bad; files();
     };
     $("cX").onclick = function () { go("#"); };

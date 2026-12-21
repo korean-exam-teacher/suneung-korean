@@ -1,5 +1,5 @@
 rules_version = '2';
-// 국어의 모든 것 — Firestore 보안 규칙 (2026-11-10 v100)
+// 국어의 모든 것 — Firestore 보안 규칙 (2026-11-10 v100, 2026-12-21 v199 학급·소유자·시각 확인)
 // · 학생: 아이디(이메일 형식으로 바꿔 씀)·비밀번호로 로그인. 자기 기록만 읽고 씀.
 // · 관리자: admins/{uid}(콘솔에서만). 선생님: teachers/{uid}(관리자가 사이트에서 등록·해제).
 // · 과제 정답(asgKey)은 선생님만, 학생은 그 과제를 제출한 뒤에만 읽음. 제출은 한 번만(고칠 수 없음).
@@ -10,6 +10,18 @@ service cloud.firestore {
     function me(uid) { return signed() && request.auth.uid == uid; }
     function isA() { return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     function isT() { return isA() || (signed() && exists(/databases/$(database)/documents/teachers/$(request.auth.uid))); }
+    // v199: 학급·소유자·시각을 서버에서도 확인한다
+    function doc(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+    function now() { return request.time.toMillis(); }
+    // 학생이 그 과제의 학급에 들어 있나 — 학급이 없는 과제(모든 학생)는 누구나. users.cls 는 학급 이름을 줄바꿈으로 이어 적는다
+    function inClass(a) { return a.get('cls', '') == '' || get(doc('users', request.auth.uid)).data.get('cls', '').split('\n').hasAny([a.cls]); }
+    // 관리자가 이 선생님의 '과제 내기'를 꺼 두었나(asgKey/_perm)
+    function asgOff() { return !isA() && exists(doc('asgKey', '_perm')) && get(doc('asgKey', '_perm')).data.get('p', {}).get(request.auth.uid, {}).get('asg', 1) == 0; }
+    // 과제를 낸 선생님(관리자는 모두)
+    function ownsAsg(aid) { return isA() || (isT() && ((exists(doc('asg', aid)) && get(doc('asg', aid)).data.get('by', '') == request.auth.uid)
+      || (!exists(doc('asg', aid)) && existsAfter(doc('asg', aid)) && getAfter(doc('asg', aid)).data.get('by', '') == request.auth.uid))); }
+    // 기기 시각이 서버 시각과 3분 넘게 다르면 받지 않는다(제출 시각·모의고사 시작 시각을 앞당기거나 늦추지 못하게)
+    function nearNow(t) { return t is int && t > now() - 180000 && t < now() + 180000; }
 
     // 관리자: 콘솔에서만 만든다. 선생님 등록·해제는 관리자가 사이트(선생님 화면)에서 한다
     match /admins/{uid} {
@@ -38,25 +50,45 @@ service cloud.firestore {
       }
     }
 
+    // v199: 과제는 낸 선생님(by)과 관리자만 고치고 지운다. '과제 내기'를 꺼 둔 선생님은 새로 내지 못한다
     match /asg/{aid} {
       allow read: if signed();
-      allow write: if isT();
+      allow create: if isT() && !asgOff() && (isA() || request.resource.data.by == request.auth.uid);
+      allow update: if isA() || (isT() && resource.data.get('by', '') == request.auth.uid && request.resource.data.get('by', '') == request.auth.uid);
+      allow delete: if isA() || (isT() && resource.data.get('by', '') == request.auth.uid);
     }
+    // asgKey/{과제}: 정답. 학생은 제출한 뒤에만, '마감 뒤 정답 공개'(ka:1)면 마감(dl) 뒤에만 읽는다
+    // asgKey/_perm(기능 켜고 끄기)은 관리자만, _th_<uid>(테마 목록)는 그 선생님만, _cls·_stat·_g_<과제>는 선생님이 쓴다
     match /asgKey/{aid} {
-      allow read: if isT() || (signed() && exists(/databases/$(database)/documents/subs/$(aid))
-        && request.auth.uid in get(/databases/$(database)/documents/subs/$(aid)).data);
-      allow write: if isT();
+      function keyOpen() {
+        return exists(doc('subs', aid)) && request.auth.uid in get(doc('subs', aid)).data
+          && (!exists(doc('asg', aid)) || get(doc('asg', aid)).data.get('ka', 0) != 1 || now() > get(doc('asg', aid)).data.get('dl', 0));
+      }
+      allow read: if isT() || (signed() && keyOpen());
+      allow write: if isA() || (isT() && aid != '_perm' && (
+        aid in ['_cls', '_stat'] || aid == '_th_' + request.auth.uid || aid.matches('^_g_.*') || (!aid.matches('^_.*') && ownsAsg(aid))));
     }
-    // subs/{과제}: { 학생uid: {at, ans, id} } — 학생은 자기 칸을 한 번만 만든다
+    // subs/{과제}: { 학생uid: {at, ans, id} } — 학생은 자기 학급 과제에 자기 칸을 한 번만 만든다.
+    // at 은 서버 시각에 맞춘 값이어야 하고, '마감 뒤 받지 않기'(lk:1)면 마감(dl) 뒤에는 못 낸다
     match /subs/{aid} {
-      function okSub(d) { return d.keys().hasOnly(['at', 'ans', 'id']) && d.id is string && d.ans is map; }
+      function okSub(d) { return d.keys().hasOnly(['at', 'ans', 'id']) && d.id is string && d.ans is map && nearNow(d.at); }
+      function canSub() { let a = get(doc('asg', aid)).data; return inClass(a) && (a.get('lk', 0) != 1 || now() <= a.get('dl', 0)); }
       allow read: if isT();
-      allow create: if signed() && exists(/databases/$(database)/documents/asg/$(aid))
+      allow create: if signed() && exists(doc('asg', aid)) && canSub()
         && request.resource.data.keys().hasOnly([request.auth.uid])
         && okSub(request.resource.data[request.auth.uid]);
-      allow update: if isT() || (signed() && !(request.auth.uid in resource.data)
+      allow update: if isT() || (signed() && exists(doc('asg', aid)) && canSub() && !(request.auth.uid in resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([request.auth.uid])
         && okSub(request.resource.data[request.auth.uid]));
+      allow delete: if isA() || (isT() && (!exists(doc('asg', aid)) || get(doc('asg', aid)).data.get('by', '') == request.auth.uid));
+    }
+    // v199: 모의고사 시작 시각 exst/{과제}_{학생uid} = {a, u, at} — 학생이 한 번만 만들고 고치지 못한다. 선생님 표의 '걸린 시간·시간 넘김'이 이것을 본다
+    match /exst/{eid} {
+      allow read: if isT() || (signed() && (resource == null || resource.data.u == request.auth.uid));
+      allow create: if signed() && request.resource.data.keys().hasOnly(['a', 'u', 'at'])
+        && request.resource.data.u == request.auth.uid && request.resource.data.a is string
+        && eid == request.resource.data.a + '_' + request.auth.uid && nearNow(request.resource.data.at)
+        && exists(doc('asg', request.resource.data.a)) && inClass(get(doc('asg', request.resource.data.a)).data);
       allow delete: if isT();
     }
 
