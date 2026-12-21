@@ -197,7 +197,7 @@ function scope(){
   D.free=D.all.filter(function(x){ return !clsOf(x.sum.cls).some(function(n){ return known[n]; }); });
   if(ADM){ D.rows=D.all; D.asg=D.asgAll; D.nt=D.ntAll; }
   else { D.rows=D.all.filter(function(x){ return clsOf(x.sum.cls).some(function(n){ return mine[n]; }); });
-    D.asg=D.asgAll.filter(function(a){ return a.by===me.uid||(a.cls&&mine[a.cls])||(!a.by&&!a.cls); });
+    D.asg=D.asgAll.filter(function(a){ return a.by===me.uid||(a.cls&&mine[a.cls]); });   /* v202: 낸 사람이 없는 옛 '모든 학생' 과제는 관리자만 본다 */
     D.nt=D.ntAll.filter(function(n){ return n.by===me.uid||(n.cls&&mine[n.cls])||(!n.by&&!n.cls); }); }
 }
 /* v117: 관리자가 담임을 정한다 — 고를 수 있는 사람은 관리자 자신과 등록한 선생님 */
