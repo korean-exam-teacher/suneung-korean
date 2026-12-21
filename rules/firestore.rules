@@ -69,10 +69,10 @@ service cloud.firestore {
         aid in ['_cls', '_stat'] || aid == '_th_' + request.auth.uid || aid.matches('^_g_.*') || (!aid.matches('^_.*') && ownsAsg(aid))));
     }
     // subs/{과제}: { 학생uid: {at, ans, id} } — 학생은 자기 학급 과제에 자기 칸을 한 번만 만든다.
-    // at 은 서버 시각에 맞춘 값이어야 하고, '마감 뒤 받지 않기'(lk:1)면 마감(dl) 뒤에는 못 낸다
+    // at 은 서버 시각에 맞춘 값이어야 하고, 마감(dl)이 지나면 못 낸다(v201: lk 와 상관없이)
     match /subs/{aid} {
       function okSub(d) { return d.keys().hasOnly(['at', 'ans', 'id']) && d.id is string && d.ans is map && nearNow(d.at); }
-      function canSub() { let a = get(doc('asg', aid)).data; return inClass(a) && (a.get('lk', 0) != 1 || now() <= a.get('dl', 0)); }
+      function canSub() { let a = get(doc('asg', aid)).data; return inClass(a) && (a.get('dl', 0) == 0 || now() <= a.get('dl', 0)); }   // v201: 마감(dl)이 지나면 누구도 못 낸다
       allow read: if isT();
       allow create: if signed() && exists(doc('asg', aid)) && canSub()
         && request.resource.data.keys().hasOnly([request.auth.uid])
@@ -88,7 +88,8 @@ service cloud.firestore {
       allow create: if signed() && request.resource.data.keys().hasOnly(['a', 'u', 'at'])
         && request.resource.data.u == request.auth.uid && request.resource.data.a is string
         && eid == request.resource.data.a + '_' + request.auth.uid && nearNow(request.resource.data.at)
-        && exists(doc('asg', request.resource.data.a)) && inClass(get(doc('asg', request.resource.data.a)).data);
+        && exists(doc('asg', request.resource.data.a)) && inClass(get(doc('asg', request.resource.data.a)).data)
+        && (get(doc('asg', request.resource.data.a)).data.get('dl', 0) == 0 || now() <= get(doc('asg', request.resource.data.a)).data.get('dl', 0));
       allow delete: if isA() || (isT() && (!exists(doc('asg', resource.data.a)) || ownsAsg(resource.data.a)));   // v200: 다른 선생님 과제의 시작 기록은 못 지운다
     }
 

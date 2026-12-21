@@ -440,7 +440,7 @@
         if (e && e.code === "gone") return { ok: false, msg: "없어진 과제예요." };
         if (e && /permission-denied/.test(e.code || "")) {
           if (ME && ME.sub && ME.sub[aid]) return { ok: false, msg: "이미 제출한 과제예요." };
-          if (A && A.lk && Date.now() > dlA(A)) return { ok: false, msg: "마감이 지나 이 과제는 더 받지 않아요." };
+          if (A && dlA(A) && Date.now() > dlA(A)) return { ok: false, msg: "마감이 지나 이 과제는 더 받지 않아요." };
           return { ok: false, msg: "제출하지 못했어요. 이미 냈거나, 내 학급 과제가 아니거나, 기기 시계가 많이 틀려요(시계를 맞춘 뒤 다시 눌러 주세요)." };
         }
         throw e;
@@ -490,6 +490,8 @@
         return add ? clsDoc().set({ c: CL }).catch(function () { return null; }) : null;
       }).then(function () { return DB.collection("asg").orderBy("created").get(); }).then(function (q) {
         q.forEach(function (d) { var a = d.data(); a.id = d.id; asg.push(a); });
+        /* v201: 예전 과제(마감일만 있고 dl 없음)에 마감 끝 시각을 적어 둔다 — 서버 규칙이 dl 로 마감 뒤 제출을 막는다 */
+        asg.forEach(function (a) { if (a.due && !a.dl && (ISADM || a.by === uid())) { var v = dlOf(a.due); if (v) { a.dl = v; DB.collection("asg").doc(a.id).update({ dl: v }).catch(function () {}); } } });
         return Promise.all(asg.map(function (a) {
           var X = a.mode === "exam" && a.min > 0;
           /* v199: 모의고사 시작 시각은 학생이 고칠 수 없는 exst 를 먼저 본다(없으면 예전처럼 학생 문서의 ex) */
@@ -1070,7 +1072,7 @@
   dim.addEventListener("click", function (e) { if (e.target === dim) closePanel(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (document.querySelector(".kp-root")) { window.KMAPrint && window.KMAPrint.close(); return; } if (!run.hidden) return; if (!dim.hidden) closePanel(); } });
   function closePanel() { if (LOCKED) return; dim.hidden = true; ntOpen = false; }
-  function todo() { return (ASG || []).filter(function (a) { return !a.done; }).length; }
+  function todo() { var n = Date.now(); return (ASG || []).filter(function (a) { return !a.done && !(dlA(a) && n > dlA(a)); }).length; }   /* v201: 마감 지난 것은 셈하지 않는다 */
   function paintPill() {
     pill.classList.toggle("kma-t", !!(S && ROLE));
     if (S && ROLE) { pill.classList.remove("kma-off"); pill.innerHTML = '<em>' + (ROLE === "admin" ? "관리자" : "선생님") + "</em>" + esc((SUM && SUM.name) || S.id); pill.setAttribute("aria-label", "선생님 " + S.id + " — 선생님 메뉴 열기"); }
@@ -1169,15 +1171,16 @@
       var now = Date.now(), DL = function (a) { return dlA(a) || 9e15; };
       var mmdd = function (a) { return a.due ? (+a.due.slice(5, 7)) + "." + (+a.due.slice(8)) : ""; };
       var li = function (a) {
-        var d = a.done, x = isExam(a), dl = dlA(a), past = dl && now > dl, shut = past && a.lk && !d, dd = dl ? Math.round((dl - dlOf(day())) / 86400000) : 0;
-        var st = d ? '<span class="tag done">제출' + scT(d, d.sc == null ? " · " : " ") + "</span>" : past ? '<span class="tag late">' + (shut ? "마감 지남 · 받지 않음" : "마감 지남 " + mmdd(a)) + "</span>" : (a.due ? '<span class="tag' + (dd <= 1 ? " soon" : "") + '">마감 ' + mmdd(a) + (dd <= 7 ? " · " + (dd <= 0 ? "오늘" : "D-" + dd) : "") + "</span>" : "");
-        return '<li><span><b>' + esc(a.title) + "</b><small>" + cntOf(a) + (x ? " · 모의고사 " + a.min + "분" : "") + (a.ka && !d ? " · 정답은 마감 뒤" : "") + (a.msg ? " · " + esc(a.msg.slice(0, 40)) : "") + "</small></span>" + st + '<button class="btn' + (d || shut ? "" : " pri") + '" type="button" data-a="' + esc(a.id) + '">' + (d || shut ? "다시 보기" : x ? (examSt(a) ? "이어 풀기" : "시작") : a.kind === "form" ? "쓰기" : "풀기") + "</button>" + (a.kind === "seo" && a.rel ? '<a class="btn" href="/seonsul-korean/#/r/' + esc(a.id) + '" style="text-decoration:none">결과</a>' : "") + "</li>";
+        var d = a.done, x = isExam(a), dl = dlA(a), past = dl && now > dl, shut = past && !d, dd = dl ? Math.round((dl - dlOf(day())) / 86400000) : 0;
+        var st = d ? '<span class="tag done">제출' + scT(d, d.sc == null ? " · " : " ") + "</span>" : past ? '<span class="tag late">' + (shut ? "마감 " + mmdd(a) + " 지남" : "마감 지남 " + mmdd(a)) + "</span>" : (a.due ? '<span class="tag' + (dd <= 1 ? " soon" : "") + '">마감 ' + mmdd(a) + (dd <= 7 ? " · " + (dd <= 0 ? "오늘" : "D-" + dd) : "") + "</span>" : "");
+        return '<li><span><b>' + esc(a.title) + "</b><small>" + cntOf(a) + (x ? " · 모의고사 " + a.min + "분" : "") + (a.ka && !d ? " · 정답은 마감 뒤" : "") + (a.msg ? " · " + esc(a.msg.slice(0, 40)) : "") + "</small></span>" + st + (shut ? '<button class="btn" type="button" disabled title="마감이 지나 더 풀 수 없어요">마감됨</button>' : '<button class="btn' + (d ? "" : " pri") + '" type="button" data-a="' + esc(a.id) + '">' + (d ? "다시 보기" : x ? (examSt(a) ? "이어 풀기" : "시작") : a.kind === "form" ? "쓰기" : "풀기") + "</button>") + (a.kind === "seo" && a.rel ? '<a class="btn" href="/seonsul-korean/#/r/' + esc(a.id) + '" style="text-decoration:none">결과</a>' : "") + "</li>";
       };
-      var shutA = function (a) { return a.lk && dlA(a) && now > dlA(a) ? 1 : 0; };
-      var TD = ASG.filter(function (a) { return !a.done; }).sort(function (p, q) { return shutA(p) - shutA(q) || DL(p) - DL(q) || (q.created || 0) - (p.created || 0); });
+      var shutA = function (a) { return dlA(a) && now > dlA(a) ? 1 : 0; };   /* v201: 마감이 지나면 모두 닫힌다 */
+      var TD = ASG.filter(function (a) { return !a.done && !shutA(a); }).sort(function (p, q) { return DL(p) - DL(q) || (q.created || 0) - (p.created || 0); });
+      var CL = ASG.filter(function (a) { return !a.done && shutA(a); }).sort(function (p, q) { return DL(q) - DL(p); });
       var DN = ASG.filter(function (a) { return a.done; }).sort(function (p, q) { return (q.done.at || 0) - (p.done.at || 0); });
-      B.innerHTML = ASG.length ? (TD.length ? '<p class="grp">해야 할 것 ' + TD.length + '</p><ul class="al">' + TD.map(li).join("") + "</ul>" : '<p class="grp">해야 할 것을 모두 냈어요</p>') +
-        (DN.length ? '<p class="grp">낸 것 ' + DN.length + '</p><ul class="al">' + DN.map(li).join("") + "</ul>" : "") : '<p class="s" style="margin-top:14px">선생님이 낸 과제가 없어요.</p>';
+      B.innerHTML = ASG.length ? (TD.length ? '<p class="grp">해야 할 것 ' + TD.length + '</p><ul class="al">' + TD.map(li).join("") + "</ul>" : '<p class="grp">지금 해야 할 과제가 없어요</p>') +
+        (DN.length ? '<p class="grp">낸 것 ' + DN.length + '</p><ul class="al">' + DN.map(li).join("") + "</ul>" : "") + (CL.length ? '<p class="grp">마감 지나 못 낸 것 ' + CL.length + '</p><ul class="al">' + CL.map(li).join("") + "</ul>" : "") : '<p class="s" style="margin-top:14px">선생님이 낸 과제가 없어요.</p>';
       B.querySelectorAll("[data-a]").forEach(function (b) { b.onclick = function () { openRun(b.dataset.a); }; });
     }
   }
@@ -1255,6 +1258,7 @@
   function liveTell() { try { if (window.Live && Live.asg) Live.asg(run.hidden ? "" : ((CUR && CUR.id) || "")); } catch (e) {} }
   function openRun(aid, byLive) {
     CUR = (ASG || []).filter(function (a) { return a.id === aid; })[0]; if (!CUR) return false;
+    if (!CUR.t && !ROLE && !CUR.done && dlA(CUR) && Date.now() > dlA(CUR)) { CUR = null; try { alert("마감이 지나 이 과제는 더 풀 수 없어요."); } catch (e) {} return false; }   /* v201: 마감이 지나면 들어가지 못한다 */
     ANS = CUR.t ? {} : (CUR.done && CUR.done.ans) ? JSON.parse(JSON.stringify(CUR.done.ans)) : (ls("kma.d." + aid) || {});
     TSHOW = false; LIVEOPEN = byLive ? aid : "";
     dim.hidden = true; run.hidden = false; document.documentElement.style.overflow = "hidden"; document.body.classList.add("kma-running");
@@ -1577,7 +1581,7 @@
       '<label class="f" for="kmaG">안내 말(선택)</label><textarea id="kmaG" maxlength="400" style="min-height:70px">' + esc(pre.msg ? String(pre.msg).slice(0, 400) : "") + '</textarea>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f" for="kmaD">마감일(선택)</label><input type="date" id="kmaD"></div><div><label class="f" for="kmaC">학급</label><select id="kmaC"><option value="">불러오는 중…</option></select></div></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f" for="kmaK">종류</label><select id="kmaK"><option value="">과제 · 시간 제한 없음</option><option value="exam">모의고사 · 시간 제한</option></select></div><div><label class="f" for="kmaMin">제한 시간(분)</label><input type="text" inputmode="numeric" id="kmaMin" maxlength="3" value="' + Math.max(5, Math.round(items.length * 1.5)) + '" disabled></div></div>' +
-      '<div class="kma-op"><label><input type="checkbox" id="kmaKa"> 정답은 마감일이 지난 뒤에 보여 주기</label><label><input type="checkbox" id="kmaLk"> 마감일이 지나면 받지 않기</label></div>' +   /* v199 */
+      '<div class="kma-op"><label><input type="checkbox" id="kmaKa"> 정답은 마감일이 지난 뒤에 보여 주기</label><input type="checkbox" id="kmaLk" hidden><small class="s">마감일이 지나면 학생은 더 풀 수 없어요.</small></div>' +   /* v199 */
       '<div class="msg" id="kmaM" role="alert"></div><div class="row"><button class="btn pri" type="button" id="kmaGo">과제 내기</button><button class="btn" type="button" id="kmaX">닫기</button></div>';
     document.getElementById("kmaX").onclick = closePanel;
     thBind("kmaTh");

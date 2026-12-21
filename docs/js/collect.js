@@ -53,6 +53,9 @@
     var dl = $("cv"); if (dl) dl.remove();
     var m = /^#f=(s\d+)$/.exec(location.hash), a = m && FORMS.filter(function (x) { return x.id === m[1]; })[0];
     if (a) return table(a);
+    /* v201: 선생님 화면 과제 목록의 '복사해서 다시 내기' — #copy=<과제> 로 그 과제방 내용·첨부를 담은 채 만들기 화면을 연다 */
+    var cpm = /^#copy=(s\d+)$/.exec(location.hash), cpa = cpm && FORMS.filter(function (x) { return x.id === cpm[1]; })[0];
+    if (cpa) { COPY = cpa; try { history.replaceState(null, "", "#new"); } catch (e) {} return make(); }
     var nw = /^#new(?:=(\w+))?$/.exec(location.hash); if (nw) return make(nw[1]);
     home();
   }
@@ -151,7 +154,7 @@
       FN.forEach(function (f) { p = p.then(function () { k++; return KMA.fileUp(f, function (r) { say("첨부파일 올리는 중… " + k + "/" + FN.length + " (" + Math.round(r * 100) + "%)"); }).then(function (m) { up.push(m); }); }); });
       p.then(function () {
         var wb = DB.batch();
-        wb.set(DB.collection("asg").doc(id), { title: $("cT").value.trim(), msg: $("cG").value.trim(), body: $("cBody").value.trim().slice(0, 4000), files: F.concat(up), due: due, cls: cls, items: items, created: Date.now(), by: UID, byId: KMA.user() || "", kind: "form", theme: (($("cTh").value || "") === "__new" ? "" : $("cTh").value || "").trim().slice(0, 20) || "과제방" });
+        wb.set(DB.collection("asg").doc(id), { title: $("cT").value.trim(), msg: $("cG").value.trim(), body: $("cBody").value.trim().slice(0, 4000), files: F.concat(up), due: due, dl: (function (m) { return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], 23, 59, 59, 999) - 9 * 3600000 : 0; })(/^(\d{4})-(\d{2})-(\d{2})$/.exec(due || "")), cls: cls, items: items, created: Date.now(), by: UID, byId: KMA.user() || "", kind: "form", theme: (($("cTh").value || "") === "__new" ? "" : $("cTh").value || "").trim().slice(0, 20) || "과제방" });
         wb.set(DB.collection("asgKey").doc(id), { key: {} });
         return wb.commit();
       }).then(load).then(function () { go("#f=" + id); }).catch(function (e) { b.disabled = false; up.forEach(function (m) { KMA.fileDel(m); }); say((e && e.message && !e.code ? e.message : "내지 못했습니다.") + " 잠시 뒤 다시 눌러 주세요."); });
