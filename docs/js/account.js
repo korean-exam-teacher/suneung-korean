@@ -539,6 +539,7 @@
       var id = /^s\d{6,}$/.test(String(a.id || "")) ? a.id : "s" + Date.now(), wb = DB.batch();
       var doc = { title: String(a.title || "").trim().slice(0, 60) || "선생님이 낸 과제", msg: String(a.msg || "").trim().slice(0, 400),
         due: /^\d{4}-\d{2}-\d{2}$/.test(String(a.due || "")) ? a.due : "", cls: String(a.cls || "").trim().slice(0, 20), items: items, created: Date.now(), by: uid(), byId: myId() };
+      if (ME && ME.name) doc.bn = String(ME.name).slice(0, 20);   /* v200: 낸 선생님 이름(부장·다른 선생님 화면에 보임) */
       doc.theme = themeClean(a.theme) || themeAuto(items, doc.cls, "");   /* v193 */
       doc.dl = dlOf(doc.due); if (doc.dl && a.ka) doc.ka = 1; if (doc.dl && a.lk) doc.lk = 1;   /* v199: 마감 끝 시각, 정답은 마감 뒤 공개, 마감 뒤 받지 않기 */
       var fl = (Array.isArray(a.files) ? a.files : []).filter(function (f) { return f && /^f[0-9a-z]{6,20}$/.test(f.id || "") && f.n >= 1 && f.n <= 20; }).slice(0, 5).map(function (f) { return { id: f.id, name: String(f.name || "파일").slice(0, 120), size: +f.size || 0, type: String(f.type || "").slice(0, 100), n: +f.n }; });
