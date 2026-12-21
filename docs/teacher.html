@@ -396,7 +396,7 @@ function asgView(){
   h+='<div class="af"><label>학급 <select id="afC"><option value="">모든 학급</option>'+CL.map(function(c){ return '<option'+(AF.cls===c?' selected':'')+'>'+esc(c)+'</option>'; }).join('')+'</select></label>'+
     '<span class="seg" role="group" aria-label="상태">'+[['','전체'],['go','진행 중'],['past','마감 지남'],['left','안 낸 학생 있음']].map(function(x){ return '<button type="button" data-af="'+x[0]+'" aria-pressed="'+(AF.st===x[0])+'"'+(AF.st===x[0]?' class="on"':'')+'>'+x[1]+'</button>'; }).join('')+'</span>'+
     '<input type="search" id="afQ" placeholder="제목으로 찾기" value="'+esc(AF.q)+'" aria-label="제목으로 찾기"></div>';
-  var L=B.filter(function(a){ if(TH&&thOf(a)!==TH) return false; if(AF.cls&&a.cls!==AF.cls) return false; if(AF.q&&String(a.title||'').indexOf(AF.q)<0) return false;
+  var L=B.filter(function(a){ if(TH&&thOf(a)!==TH) return false; if(AF.cls&&a.cls&&a.cls!==AF.cls) return false;   /* v200: '모든 학생'에게 낸 과제는 어느 학급을 골라도 보인다 */ if(AF.q&&String(a.title||'').indexOf(AF.q)<0) return false;
     var dl=dlOfA(a); if(AF.st==='go'&&dl&&now>dl) return false; if(AF.st==='past'&&!(dl&&now>dl)) return false;
     if(AF.st==='left'){ var au=audOf(a); if(!au.some(function(r){ return !r.sub[a.id]; })) return false; } return true; });
   var nSel=L.filter(function(a){ return SEL[a.id]; }).length;
