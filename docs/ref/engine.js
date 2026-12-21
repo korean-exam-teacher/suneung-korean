@@ -99,7 +99,10 @@ function readRec(){ const o={}; ['kbank-records-v1',recKey()].forEach(k=>{ try{ 
 function solvedCount(){ let g=window.REF_ITEMS||[]; if(g.length&&!Array.isArray(g[0])) g=[g]; g=g.filter(x=>x.length); const rec=readRec(); if(!g.length) return [0,0];
   /* A·B형처럼 같은 지문이 여러 회차에 있으면 그중 한 회차의 문항을 다 풀면 열림 */
   const r=g.map(keys=>[keys.filter(k=>rec[k]&&rec[k].r).length, keys.length]); r.sort((a,b)=>(b[0]/b[1])-(a[0]/a[1])); return r[0]; }
-function gate(){ const [d,n]=solvedCount(), open=!n||d>=n; document.body.classList.toggle('locked',!open);
+/* v204: 문제은행의 '시각적으로 이해하기' 팝업(?pop=1, 사회·과학기술 지문)은 문제를 풀기 전에도 연다(수업용) */
+const POP=R.POP=/[?&]pop=1(&|$)/.test(location.search);
+if(POP) document.documentElement.classList.add('pop');
+function gate(){ const [d,n]=POP?[0,0]:solvedCount(), open=!n||d>=n; document.body.classList.toggle('locked',!open);
   const g=$('gate'); if(g){ g.hidden=open; g.innerHTML=open?'':`<b>문제를 먼저 풀어 보세요.</b> 이 지문의 문항 ${n}개를 문제은행에서 모두 풀고 채점하면 그림이 열립니다. <span class="gate-n">지금 ${d}개 / ${n}개</span> <a href="../suneung.html">문제은행에서 풀기</a>`; }
   if(!open && document.body.classList.contains('fig')) document.body.classList.remove('fig');
   return open; }
@@ -111,7 +114,10 @@ R.start=function(o){ S=o.scenes; IMG=o.img||{}; if(o.c0)C0=hex(o.c0); if(o.c1)C1
   $('close').onclick=()=>{const vis=blocks.find(b=>b.getBoundingClientRect().bottom>(innerWidth<=900?$('stage').getBoundingClientRect().bottom:80))||blocks[0]; setFig(false,null,vis);};
   $('orig').onclick=()=>$('orig').classList.toggle('big');
   addEventListener('scroll',pick,{passive:true}); addEventListener('resize',pick);
-  if(location.hash==='#fig' && gate()) setFig(true,blocks[0].dataset.scene);
+  if(POP){ document.body.classList.add('pop'); const bk=$('back'); if(bk){ bk.removeAttribute('href'); bk.setAttribute('aria-hidden','true'); bk.tabIndex=-1; }
+    document.querySelectorAll('a[href]').forEach(a=>{ if(!a.target && !/^#/.test(a.getAttribute('href'))) a.target='_blank'; });
+    setFig(true,blocks[0].dataset.scene); }
+  else if(location.hash==='#fig' && gate()) setFig(true,blocks[0].dataset.scene);
   requestAnimationFrame(frame); if(o.onLoad)o.onLoad();};
 function frame(now){
   if(tween){const x=Math.min(1,(now-tween.t0)/tween.d), e=1-Math.pow(1-x,3); for(const k in tween.to) cam[k]=tween.from[k]+(tween.to[k]-tween.from[k])*e; if(x>=1) tween=null; dirty=true;}
