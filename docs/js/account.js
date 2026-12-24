@@ -12,7 +12,7 @@
  *   과제 asg.dl(마감일 끝 시각, 한국 시각 23:59:59) · asg.ka(1 = 정답은 마감 뒤 공개) · asg.lk(1 = 마감 뒤에는 받지 않기). resetSub(다시 풀게 하기), editSiteAssign 으로 마감일·안내 말도 고친다.
  * v193(2026-12-20): 과제 테마 — asg.theme(개념 학습·최소 성취수준 보장지도·기초학력·수능·LEET… 선생님이 새로 적어도 됨). 과제 창 맨 위에 테마, 제목은 고칠 수 있음.
  *   테마를 안 주면 문항 열쇠로 정한다(KMA.themeAuto). 테마가 없는 예전 과제(2026-12-21 전)는 '공무원반 과제'로 보인다(보장지도 학급 과제만 '최소 성취수준 보장지도').
- *   editSiteAssign(pw, 과제, {title, theme}) — 제목·테마 고치기(관리자는 모든 과제, 선생님은 자기 과제)
+ *   editSiteAssign(pw, 과제, {title, theme, msg, due, ka, lk, cls}) — 제목·테마·학급 등 고치기(관리자는 모든 과제, 선생님은 자기 과제)
  * v145(2026-11-25): 과제 화면의 공무원 문항을 인쇄와 같은 글(gm/t, gmtext.js)로 보여 준다(글자로 못 옮긴 문항만 그림). 문제 글꼴은 인쇄와 같은 KMA Serif.
  * v121(2026-11-17): 과제 화면의 공무원 문항 그림을 문항마다 따로 받는다(/advanced-korean/gm/i/…, 크기·지문 범위는 gm/imap.json). 받지 못하면 스스로 다시 받고(그림 3번·회차 파일 3번), 끝내 안 되면 '다시 불러오기' 단추. 실패를 기억해 두지 않는다. KMA.gmExam(회차) — 선생님 화면·인쇄도 함께 씀. 모든 화면의 그림: 받지 못하면 두 번 더 받아 본다.
  * v117(2026-11-12): 관리자가 학급의 담임을 바꾼다 — classOwner(학급 id, 선생님 uid). teacherSite 가 관리자에게 선생님 목록(tch)을 함께 준다
@@ -635,6 +635,15 @@
         /* v199: 낸 뒤에도 안내 말·마감일·정답 공개·마감 뒤 받기를 고친다 */
         if (o.msg != null) up.msg = String(o.msg).trim().slice(0, 400);
         if (o.due != null) { up.due = /^\d{4}-\d{2}-\d{2}$/.test(String(o.due)) ? String(o.due) : ""; up.dl = dlOf(up.due); }
+        /* v211: 낸 뒤에도 학급을 바꾼다. 낸 답(subs)은 그대로 두므로 되돌리면 다시 보인다. '모든 학생'은 관리자만, 과제방은 학급이 꼭 있어야 한다 */
+        if (o.cls != null) {
+          var c0 = String((d.data() || {}).cls || ""), c1 = String(o.cls).trim().slice(0, 20);
+          if (c1 !== c0) {
+            if (!c1 && (d.data() || {}).kind === "form") return { ok: false, msg: "과제방은 학급을 골라야 해요." };
+            if (!c1 && !ISADM) return { ok: false, msg: "모든 학생에게 내는 것은 관리자만 할 수 있어요." };
+            up.cls = c1;
+          }
+        }
         var dl0 = up.dl != null ? up.dl : dlA(d.data() || {});
         if (o.ka != null || up.dl === 0) up.ka = o.ka && dl0 ? 1 : 0;
         if (o.lk != null || up.dl === 0) up.lk = o.lk && dl0 ? 1 : 0;

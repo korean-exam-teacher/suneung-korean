@@ -43,6 +43,9 @@ td.num{text-align:right}th.num{text-align:right}
 .dots{display:flex;gap:2px}.dots i{width:7px;height:14px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--brand);opacity:.75}
 .cls{width:110px;padding:5px 8px;font-size:13.5px}
 .empty{color:var(--sub);padding:30px;text-align:center}
+.ed-cn{margin:0;color:var(--brand);font-size:13.5px}.ed-cn:empty{display:none}.asg .ed2 select{width:100%}
+.trb{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:16px 0;background:var(--surface)}
+.trb span{color:var(--sub);font-size:14px}.trb ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.7}.trb-a{display:flex;gap:8px;flex-wrap:wrap}
 .det{margin-top:18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .bars div{display:grid;grid-template-columns:180px 1fr 90px;gap:10px;align-items:center;font-size:13.5px;margin:6px 0}.bars em{display:block;height:7px;border-radius:4px;background:var(--soft);overflow:hidden}.bars em i{display:block;height:100%;background:var(--brand);opacity:.75}.bars small{color:var(--sub);text-align:right}
@@ -138,7 +141,7 @@ select.cadd{width:92px;padding:4px 6px;font-size:13px;color:var(--sub)}
 <body>
 <header class="top"><span class="crumb"><a class="brand" href="/suneung-korean/">국어의 모든 것</a><i aria-hidden="true">›</i><a class="brand here" href="teacher.html" aria-current="page">선생님 화면</a></span><nav id="nav" hidden><a class="home" href="/suneung-korean/">처음 화면</a><button type="button" data-v="st" class="on">학생 현황</button><button type="button" data-v="asg">과제</button><button type="button" data-v="rs">응답률</button><button type="button" data-v="nt">공지</button><button type="button" data-v="adm" id="admTab" hidden>선생님 관리</button><button type="button" id="out">로그아웃</button></nav></header>
 <main class="wrap" id="main"></main>
-<script src="js/account.js?v=208" data-noui></script>
+<script src="js/account.js?v=211" data-noui></script>
 <script>
 (function(){
 /* account.js 와 같은 서버 주소를 쓴다 */
@@ -393,6 +396,18 @@ function headBoard(){ var now=Date.now(), G={}, order=[];
   return '<div class="hb"><div class="hb-h"><b>선생님별 한눈에</b><span class="sub" style="margin:0">관리자는 모든 선생님 과제를 보고 고칠 수 있어요. 누르면 그 선생님 과제만 보여요.</span></div><div class="hb-l">'+
     card('','모든 선생님',all.n,all.go,all.t?Math.round(all.d/all.t*100):null)+
     order.map(function(k){ var g=G[k]; return card(k,k==='-'?'이전 과제':tnm(k,g.a)+(k===(D.me||{}).uid?'(관리자)':''),g.n,g.go,g.t?Math.round(g.d/g.t*100):null); }).join('')+'</div></div>'; }
+/* v211: 1단계에서 담아 두고 아직 내지 않은 자료(kme.tray:아이디, 이 기기에만) — 1단계 메뉴의 '과제' 배지가 세는 것이 이것이라 여기서도 보여 준다 */
+function trKeyT(){ var u=''; try{ u=(window.KMA&&KMA.user&&KMA.user())||''; }catch(e){} if(!u) try{ u=(JSON.parse(localStorage.getItem('kma.s')||'null')||{}).id||''; }catch(e){} return 'kme.tray:'+(u||'_'); }
+function trayT(){ var L=[]; try{ L=JSON.parse(localStorage.getItem(trKeyT())||'[]'); }catch(e){} return Array.isArray(L)?L.filter(function(x){ return x&&x.i&&x.t; }):[]; }
+function trayBox(){ var L=trayT(); if(!L.length) return '';
+  return '<section class="trb" aria-label="담아 둔 자료"><div><b>담아 둔 자료 '+L.length+'개</b> <span>아직 과제로 내지 않았어요.</span><ul>'+L.slice(0,6).map(function(x){ return '<li>'+esc(x.t)+'</li>'; }).join('')+(L.length>6?'<li>외 '+(L.length-6)+'개</li>':'')+'</ul></div><span class="trb-a"><button class="btn" type="button" data-trclr>비우기</button><a class="btn pri" href="'+MKB+'#/assign/concept" style="text-decoration:none">이어서 과제로 내기</a></span></section>'; }
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-trclr]'); if(!b) return; if(!confirm('담아 둔 자료 '+trayT().length+'개를 비울까요? 낸 과제는 그대로 있어요.')) return; try{ localStorage.removeItem(trKeyT()); }catch(x){} var s=b.closest('.trb'); if(s) s.remove(); });
+/* v211: 낸 과제의 학급 바꾸기 — 지금 학급이 목록에 없어도(지운 학급 등) 고른 채로 보여 준다 */
+function edClsOpts(a){ var L=classes().slice(), c=a.cls||''; if(c&&L.indexOf(c)<0) L.unshift(c);
+  return (!c||(ADM&&a.kind!=='form')?'<option value=""'+(c?'':' selected')+'>모든 학생</option>':'')+L.map(function(n){ return '<option'+(n===c?' selected':'')+'>'+esc(n)+'</option>'; }).join(''); }
+function edClsNote(a,v){ if(v===(a.cls||'')) return '';
+  var out=(D.all||[]).filter(function(r){ return r.sub&&r.sub[a.id]&&v&&!inC(r.sum.cls,v); }).length;
+  return '저장하면 '+(v?'‘'+v+'’ 학생':'모든 학생')+'에게 과제가 보이고'+(v?', 이 학급에 없는 학생에게는 보이지 않아요.':'요.')+(out?' 이미 낸 학생 '+out+'명은 새 학급에 없어 목록에서 빠져요. 낸 답은 지워지지 않아서, 학급을 되돌리면 다시 보여요.':''); }
 function asgView(){
   if(!ADM&&AF.who&&!D.asg.some(function(x){ return x.by!==(D.me||{}).uid; })) AF.who='';
   var me=(D.me||{}).uid, B=asgBase(), nOwn=ADM?0:D.asg.filter(function(a){ return a.by===me; }).length, nOth=ADM?0:D.asg.length-nOwn;
@@ -400,7 +415,7 @@ function asgView(){
   var TL=thList(), DEF=window.KMA&&KMA.themeDefault?KMA.themeDefault():[]; if(THS) THS.forEach(function(t){ if(!cnt[t]&&(DEF.indexOf(t)<0||t===TH)){ cnt[t]=0; order.push(t); } });   /* 빈 테마는 선생님이 만든 것만 보인다 */
   order.sort(function(x,y){ var i=TL.indexOf(x), j=TL.indexOf(y); return (i<0?99:i)-(j<0?99:j)||x.localeCompare(y,'ko'); });
   if(TH&&cnt[TH]==null) TH='';
-  var h='<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>과제</h1><p class="sub" style="margin:0">유형 이름을 누르면 접고 펼 수 있어요.</p></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="thGo" title="과제를 묶을 테마를 만들고, 이름을 바꾸고, 지워요">테마 관리</button><button class="btn pri" type="button" id="mkGo">＋ 새 과제 만들기</button></span></div>';
+  var h='<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>과제</h1><p class="sub" style="margin:0">유형 이름을 누르면 접고 펼 수 있어요.</p></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="thGo" title="과제를 묶을 테마를 만들고, 이름을 바꾸고, 지워요">테마 관리</button><button class="btn pri" type="button" id="mkGo">＋ 새 과제 만들기</button></span></div>'+trayBox();
   if(!D.asg.length&&!THS){ M.innerHTML=h+'<p class="empty">아직 낸 과제가 없어요.</p>'; $('mkGo').onclick=function(){ VIEW='new'; paint(); }; $('thGo').onclick=function(){ VIEW='th'; paint(); }; return; }
   if(!ADM&&nOth) h+='<div class="who-sw"><span class="seg" role="group" aria-label="누가 낸 과제">'+[['','내가 낸 과제',nOwn],['oth','우리 반에 다른 선생님이 낸 과제',nOth]].map(function(x){ return '<button type="button" data-who="'+x[0]+'" aria-pressed="'+(AF.who===x[0])+'"'+(AF.who===x[0]?' class="on"':'')+'>'+x[1]+' <small>'+x[2]+'</small></button>'; }).join('')+'</span>'+(AF.who==='oth'?'<span class="sub" style="margin:0">다른 선생님 과제는 보기만 할 수 있어요.</span>':'')+'</div>';
   if(ADM) h+=headBoard();
@@ -429,8 +444,8 @@ function asgView(){
       (a.kind==='seo'?'':'<button class="btn sm" type="button" data-cp="'+esc(a.id)+'" title="문항·정답·첨부를 담은 채 새 과제 만들기 화면을 열어요. 학급·마감일만 바꿔 다시 낼 수 있어요.">복사</button>')+
       '<button class="btn sm" type="button" data-op="'+esc(a.id)+'" aria-expanded="'+op+'">'+(op?'접기':'펼치기')+'</button></div></div>';
     if(op){
-      o+='<div class="ab">'+(ed?'<div class="ed2"><label>제목 <input type="text" id="edT" maxlength="60" value="'+esc(a.title)+'"></label><label>테마 '+thSel('edTh',thOf(a))+'</label><label>마감일 <input type="date" id="edD" value="'+esc(a.due||'')+'"></label>'+
-          '<label class="w">안내 말 <textarea id="edM" maxlength="400">'+esc(a.msg||'')+'</textarea></label>'+(a.kind==='form'?'':'<label class="ck"><input type="checkbox" id="edKa"'+(a.ka?' checked':'')+'> 정답은 마감일이 지난 뒤에 보여 주기</label>')+'<input type="checkbox" id="edLk" hidden><small class="lk-n">마감일이 지나면 학생은 더 풀 수 없어요.</small>'+
+      o+='<div class="ab">'+(ed?'<div class="ed2"><label>제목 <input type="text" id="edT" maxlength="60" value="'+esc(a.title)+'"></label><label>테마 '+thSel('edTh',thOf(a))+'</label><label>학급 <select id="edC">'+edClsOpts(a)+'</select></label><label>마감일 <input type="date" id="edD" value="'+esc(a.due||'')+'"></label>'+
+          '<label class="w">안내 말 <textarea id="edM" maxlength="400">'+esc(a.msg||'')+'</textarea></label>'+(a.kind==='form'?'':'<label class="ck"><input type="checkbox" id="edKa"'+(a.ka?' checked':'')+'> 정답은 마감일이 지난 뒤에 보여 주기</label>')+'<input type="checkbox" id="edLk" hidden><small class="lk-n">마감일이 지나면 학생은 더 풀 수 없어요.</small><p class="w ed-cn" id="edCn" role="status"></p>'+
           '<div class="bar"><button class="btn sm pri" type="button" id="edOk">저장</button><button class="btn sm" type="button" id="edNo">취소</button><span class="msg" id="edMsg" style="margin:0"></span></div></div>':'')+
         '<div class="row2"><a class="btn sm" href="/suneung-korean/#asg='+esc(a.id)+'" title="학생이 보는 과제 화면을 그대로 열어요. 수업을 열면 학생 화면에도 같이 떠요." style="text-decoration:none">함께 풀기</a>'+(a.kind==='seo'?'<a class="btn sm" href="/seonsul-korean/#/g/'+esc(a.id)+'" title="채점 기준표로 채점하는 화면(서·논술형)" style="text-decoration:none">기준표로 채점</a>':'')+(a.kind==='form'?'<a class="btn sm pri" href="collect.html#f='+esc(a.id)+'" style="text-decoration:none">제출물 보기</a>':'<button class="btn sm" type="button" data-pr="'+esc(a.id)+'">인쇄</button><button class="btn sm" type="button" data-rs="'+esc(a.id)+'">'+(RSOPEN===a.id?'응답률 닫기':'문항별 응답률')+'</button><button class="btn sm" type="button" data-csv="'+esc(a.id)+'">점수표 받기(CSV)</button>')+
         '<span class="sp"></span>'+(mine&&!ed?'<button class="btn sm" type="button" data-ed="'+esc(a.id)+'">고치기</button><button class="btn sm" type="button" data-del="'+esc(a.id)+'">지우기</button>':'')+'</div>'+
@@ -452,7 +467,7 @@ function asgView(){
   $('mkGo').onclick=function(){ VIEW='new'; history.replaceState(null,'','#new'); paint(); };
   $('thGo').onclick=function(){ VIEW='th'; history.replaceState(null,'','#asg'); paint(); };
   thBind('selTh'); thBind('edTh');
-  if(!L.length) M.insertAdjacentHTML('beforeend','<p class="empty">'+(AF.cls||AF.st||AF.q?'고른 조건에 맞는 과제가 없어요.':'이 테마에는 아직 과제가 없어요. 과제를 낼 때 테마 칸에서 고르거나, 다른 과제를 골라 옮겨 오세요.')+'</p>');
+  if(!L.length) M.insertAdjacentHTML('beforeend','<p class="empty">'+(AF.cls||AF.st||AF.q?'고른 조건에 맞는 과제가 없어요.':!D.asg.length?'아직 낸 과제가 없어요. ‘새 과제 만들기’에서 자료를 골라 낼 수 있어요.':'이 테마에는 아직 과제가 없어요. 과제를 낼 때 테마 칸에서 고르거나, 다른 과제를 골라 옮겨 오세요.')+'</p>');
   var keepY=function(){ var y=window.scrollY; asgView(); applyPerm(); window.scrollTo(0,y); };
   $('afC').onchange=function(){ AF.cls=this.value; keepY(); };
   M.querySelectorAll('[data-hb]').forEach(function(b){ b.onclick=function(){ AF.who=b.dataset.hb; AF.cls=''; TH=''; SEL={}; EDIT=null; keepY(); }; });
@@ -471,11 +486,13 @@ function asgView(){
   if($('selDel')) $('selDel').onclick=function(){ var n=selIds().length; if(!confirm('고른 과제 '+n+'개를 지울까요? 학생들이 낸 답도 함께 지워져요(문항별 응답률은 남아요).')) return;
     selRun(this,function(id){ return call('deleteSiteAssign',[PW,id]); },load); };
   M.querySelectorAll('[data-ed]').forEach(function(b){ b.onclick=function(){ EDIT=b.dataset.ed; OPA[EDIT]=1; keepY(); var t=$('edT'); if(t) t.focus(); }; });
+  if($('edC')) $('edC').onchange=function(){ var a=D.asg.filter(function(x){ return x.id===EDIT; })[0]; $('edCn').textContent=a?edClsNote(a,this.value):''; };
   if($('edNo')) $('edNo').onclick=function(){ EDIT=null; keepY(); };
   if($('edOk')) $('edOk').onclick=function(){ var b=this, dv=$('edD').value; if(($('edKa')&&$('edKa').checked||$('edLk').checked)&&!dv){ $('edMsg').textContent='정답 공개·받지 않기는 마감일이 있어야 해요.'; return; }
-    b.disabled=true; call('editSiteAssign',[PW,EDIT,{title:$('edT').value,theme:$('edTh').value,due:dv,msg:$('edM').value,ka:$('edKa')&&$('edKa').checked?1:0,lk:$('edLk').checked?1:0}]).then(function(r){
+    b.disabled=true; call('editSiteAssign',[PW,EDIT,{title:$('edT').value,theme:$('edTh').value,cls:$('edC').value,due:dv,msg:$('edM').value,ka:$('edKa')&&$('edKa').checked?1:0,lk:$('edLk').checked?1:0}]).then(function(r){
     if(!r.ok){ b.disabled=false; $('edMsg').textContent=r.msg||'고치지 못했어요.'; return; }
     var a=D.asg.filter(function(x){ return x.id===EDIT; })[0]; if(a&&r.up) Object.keys(r.up).forEach(function(k){ a[k]=r.up[k]; }); (D.asgAll||[]).forEach(function(x){ if(x.id===EDIT&&r.up) Object.keys(r.up).forEach(function(k){ x[k]=r.up[k]; }); });
+    if(r.up&&r.up.cls!=null&&AF.cls&&AF.cls!==r.up.cls) AF.cls='';   /* v211: 학급으로 거르던 중이면 풀어서 바꾼 과제가 보이게 */
     EDIT=null; keepY(); }); };
   M.querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){
     if(!b.dataset.sure){ b.dataset.sure=1; b.textContent='정말 지우기'; b.title='지워도 문항별 응답률은 남아요'; return; }
